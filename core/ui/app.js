@@ -31,6 +31,7 @@ export function mount(mod, root = document.body) {
   let parts = [], sch = null, view = mod.defaultView || 'front', raf = 0;
 
   const panelHost = el('div');
+  const infoHost = el('div', { class: 'info', 'aria-live': 'polite' });
   const vpHost = el('div', { class: 'vp' });
   const elevHost = el('div', { class: 'elev' });
   const schedHost = el('div', { class: 'sched' });
@@ -101,7 +102,7 @@ export function mount(mod, root = document.body) {
   const pane3d = el('div', { class: 'pane show', id: 'pane3d' }, tools, vpHost);
   const pane2d = el('div', { class: 'pane', id: 'pane2d' }, el('div', { class: 'vptools' }, viewBtns, btn('Unduh SVG', exp[1][1], 'ghost')), elevHost);
   const paneS = el('div', { class: 'pane', id: 'paneS' }, schedHost);
-  const app = el('div', { class: 'app' }, header, el('div', { class: 'body' }, el('aside', { class: 'panel', 'aria-label': 'Properti' }, panelHost), el('main', { class: 'main' }, tabs, el('div', { style: 'min-height:0;display:grid' }, pane3d, pane2d, paneS), status)));
+  const app = el('div', { class: 'app' }, header, el('div', { class: 'body' }, el('aside', { class: 'panel', 'aria-label': 'Properti' }, panelHost, infoHost), el('main', { class: 'main' }, tabs, el('div', { style: 'min-height:0;display:grid' }, pane3d, pane2d, paneS), status)));
   root.append(app, printHost);
 
   function showTab(id) {
@@ -149,6 +150,7 @@ export function mount(mod, root = document.body) {
       layerHost.replaceChildren(...groups.map((g) => el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => vp.setLayer(g, e.target.checked) }), g)));
     }
     drawElev();
+    if (mod.info) infoHost.replaceChildren(el('h3', {}, 'Ringkasan'), ...mod.info(params).map((i) => el('div', { class: `inf ${i.ok === undefined ? '' : i.ok ? 'ok' : 'bad'}` }, el('span', {}, i.label), el('strong', {}, i.value, i.ok === undefined ? '' : i.ok ? ' ✓' : ' ⚠'))));
     schedHost.innerHTML = tableHTML();
     statusLine(vp.selected());
   }

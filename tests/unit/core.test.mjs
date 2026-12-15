@@ -123,3 +123,15 @@ test('2D views render polygons for every part', () => {
   for (const v of ['front', 'side', 'top']) assert.equal((viewSVG(b.parts, v).match(/<polygon/g) || []).length, 2);
   assert.ok(sheetSVG(b.parts, 'T').includes('<svg'));
 });
+
+test('member: end-face centres land on a and b for any direction', () => {
+  for (const [a, b] of [[[0, 0, 0], [0, 100, 100]], [[10, 20, 30], [-400, 200, 50]], [[0, 0, 0], [0, 500, 0]], [[5, 5, 5], [900, 5, 5]]]) {
+    const bd = new Builder();
+    bd.member('M', 'g', 'rangka', a, b, 2, 2);
+    const q = bd.parts[0], c = corners(q);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    assert.ok(Math.abs(q.d - len) < 0.01);
+    const mn = [0, 1, 2].map((i) => Math.min(...c.map((v) => v[i]))), mx = [0, 1, 2].map((i) => Math.max(...c.map((v) => v[i])));
+    for (let i = 0; i < 3; i++) { assert.ok(Math.abs(mn[i] - (Math.min(a[i], b[i]) - 2)) < 3 && Math.abs(mx[i] - (Math.max(a[i], b[i]) + 2)) < 3, `axis ${i}`); }
+  }
+});

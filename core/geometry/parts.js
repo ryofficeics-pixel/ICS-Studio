@@ -35,6 +35,11 @@ export class Builder {
   cyl(name, group, material, dia, [y0, y1], cx = 0, cz = 0, rot = [0, 0, 0]) {
     return this._push(name, group, material, dia, y1 - y0, dia, [cx, (y0 + y1) / 2, cz], rot, 'cyl');
   }
+  // Box member between points a and b: local Z along a->b (length d), section sx (horizontal) x sy.
+  member(name, group, material, a, b, sx, sy) {
+    const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    return this._push(name, group, material, sx, sy, Math.hypot(...v), [0, 1, 2].map((i) => (a[i] + b[i]) / 2), rotAlong(v));
+  }
   // Append another module's parts with an offset (and optional rotation about Y, deg) and id/group prefix.
   merge(parts, prefix, [ox, oy, oz] = [0, 0, 0], ry = 0) {
     const c = Math.cos(ry * RAD), s = Math.sin(ry * RAD);
@@ -49,13 +54,24 @@ export class Builder {
 
 // Rotating an object by yaw (about world Y) then its own XYZ euler: use matrix -> euler (XYZ).
 function composeYaw(rot, yaw) {
-  const m = mulM(rotY(yaw), eulerM(rot));
-  // Extract XYZ euler (three.js convention).
+  return eulerFromM(mulM(rotY(yaw), eulerM(rot)));
+}
+// three.js XYZ euler (deg) from a rotation matrix.
+function eulerFromM(m) {
   const y = Math.asin(Math.max(-1, Math.min(1, m[0][2])));
   let x, z;
   if (Math.abs(m[0][2]) < 0.9999999) { x = Math.atan2(-m[1][2], m[2][2]); z = Math.atan2(-m[0][1], m[0][0]); }
   else { x = Math.atan2(m[2][1], m[1][1]); z = 0; }
   return [x, y, z].map((v) => Math.round((v / RAD) * 1000) / 1000);
+}
+// Euler (deg) turning local +Z onto direction u, with local X kept horizontal.
+export function rotAlong(u) {
+  const n = Math.hypot(...u), Z = u.map((v) => v / n);
+  let X = [Z[2], 0, -Z[0]]; // cross(up, Z)
+  const xn = Math.hypot(...X);
+  X = xn < 1e-6 ? [1, 0, 0] : X.map((v) => v / xn);
+  const Y = [Z[1] * X[2] - Z[2] * X[1], Z[2] * X[0] - Z[0] * X[2], Z[0] * X[1] - Z[1] * X[0]];
+  return eulerFromM([[X[0], Y[0], Z[0]], [X[1], Y[1], Z[1]], [X[2], Y[2], Z[2]]]);
 }
 const rotY = (d) => { const c = Math.cos(d * RAD), s = Math.sin(d * RAD); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
 const mulM = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
