@@ -13,6 +13,7 @@ import atap from './ics-atap/index.js';
 import naik from './ics-naik/index.js';
 import gorden from './ics-gorden/index.js';
 import pendant from './ics-pendant/index.js';
+import kamar from './ics-kamar/index.js';
 
-export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant];
+export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar];
 export const byId = (id) => MODULES.find((m) => m.id === id);
