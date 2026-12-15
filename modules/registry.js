@@ -36,5 +36,10 @@ import rak from './ics-rak/index.js';
 import rolling from './ics-rolling/index.js';
 import septic from './ics-septic/index.js';
 
-export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, odu, tangga, rak, rolling, septic, ui];
+import garasi from './ics-garasi/index.js';
+import kolam from './ics-kolam/index.js';
+import tandon from './ics-tandon/index.js';
+import mezanin from './ics-mezanin/index.js';
+
+export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, odu, tangga, rak, rolling, septic, garasi, kolam, tandon, mezanin, ui];
 export const byId = (id) => MODULES.find((m) => m.id === id);

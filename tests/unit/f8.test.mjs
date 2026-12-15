@@ -85,3 +85,35 @@ test('Septic: partitions = chambers - 1, resapan only when enabled, effective vo
   assert.equal(septic.generate(P(septic, { res: false })).filter((q) => q.group === 'Resapan').length, 0);
   assert.equal(septic.info(P(septic))[0].value, `${((2400 * 1200 * 1200) / 1e9).toFixed(2)} m³`);
 });
+
+import garasi from '../../modules/ics-garasi/index.js';
+import kolam from '../../modules/ics-kolam/index.js';
+import tandon from '../../modules/ics-tandon/index.js';
+import mezanin from '../../modules/ics-mezanin/index.js';
+
+test('Garasi: closed = all panels vertical within the opening; fully open = all above the opening', () => {
+  const closed = garasi.generate(P(garasi)).filter((q) => q.group === 'Panel'), open = garasi.generate(P(garasi, { open: 100 })).filter((q) => q.group === 'Panel');
+  assert.equal(closed.length, 5);
+  assert.ok(closed.every((q) => q.pos[1] + q.h / 2 <= 2200 + 1e-6));
+  assert.ok(open.every((q) => q.pos[1] - q.h / 2 >= 2200 - 1e-6));
+  assert.equal(closed.filter((q) => q.material === 'kaca').length, 1);
+});
+test('Kolam: steps follow ns, water fills the interior, deck optional', () => {
+  const p = P(kolam), parts = kolam.generate(p);
+  assert.equal(parts.filter((q) => q.group === 'Tangga').length, 2);
+  const wv = parts.filter((q) => q.group === 'Air').reduce((s, q) => s + q.w * q.h * q.d, 0);
+  const full = (6000 - 40) * (3000 - 40) * (1200 - 20 - 150);
+  assert.ok(wv < full && wv > full * 0.9, `${wv} vs ${full}`);
+  assert.equal(kolam.generate(P(kolam, { dk: 0 })).filter((q) => q.group === 'Dek').length, 0);
+});
+test('Tandon: capacity from diameter and height; braces per level', () => {
+  assert.equal(tandon.info(P(tandon, { td: 1200, th: 1800 }))[0].value, `${Math.round(Math.PI / 4 * 1.2 * 1.2 * 1.8 * 1000)} liter`);
+  assert.equal(tandon.generate(P(tandon)).filter((q) => q.name === 'Ikatan x').length, 3 * 2);
+  assert.equal(tandon.generate(P(tandon, { ladder: false })).filter((q) => q.group === 'Tangga').length, 0);
+});
+test('Mezanin: column grid from span, deck top at Hm, bondek changes material', () => {
+  const parts = mezanin.generate(P(mezanin));
+  assert.equal(parts.filter((q) => q.name === 'Kolom').length, (Math.ceil(8000 / 3000) + 1) * (Math.ceil(5000 / 3000) + 1));
+  assert.equal(Math.max(...parts.filter((q) => q.group === 'Dek').map((q) => q.pos[1] + q.h / 2)), 3000);
+  assert.ok(mezanin.generate(P(mezanin, { deck: 'bondek' })).some((q) => q.name === 'Pelat bondek'));
+});

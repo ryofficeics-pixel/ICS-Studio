@@ -2,7 +2,7 @@
 
 Suite konfigurator parametrik arsitektur dan interior di browser (clean-room). Tiap modul: **parameter → generator → `parts[]` → 3D + elevasi 2D → schedule/cut list → ekspor**. Semua keluaran dihitung dari `parts[]` yang sama.
 
-33 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, Pondasi, Portal, Kuda, Parkir, Talang, Odu, Tangga, Rak, Rolling, Septic, UI. Peluncur: `dist/hub/index.html`.
+37 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, Pondasi, Portal, Kuda, Parkir, Talang, Odu, Tangga, Rak, Rolling, Septic, Garasi, Kolam, Tandon, Mezanin, UI. Peluncur: `dist/hub/index.html`.
 
 ## Cara pakai
 ```
