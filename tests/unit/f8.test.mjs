@@ -44,3 +44,44 @@ test('Talang: pipes and brackets; gutter within fascia length', () => {
   assert.equal(parts.filter((q) => q.name === 'Pipa tegak').length, 3);
   assert.equal(parts.filter((q) => q.name === 'Braket').length, Math.floor(6000 / 800) + 1);
 });
+
+import odu from '../../modules/ics-odu/index.js';
+import tangga from '../../modules/ics-tangga/index.js';
+import rak from '../../modules/ics-rak/index.js';
+import rolling from '../../modules/ics-rolling/index.js';
+import septic from '../../modules/ics-septic/index.js';
+import { bounds } from '../../core/geometry/parts.js';
+
+test('Odu: unit count, bracket arms only for wall mount, floor pad only for floor mount', () => {
+  const w = odu.generate(P(odu, { n: 2 })), f = odu.generate(P(odu, { mount: 'lantai' }));
+  assert.equal(w.filter((q) => q.name === 'Unit luar').length, 2);
+  assert.equal(w.filter((q) => q.name === 'Lengan braket').length, 4);
+  assert.equal(f.filter((q) => q.name === 'Lengan braket').length, 0);
+  assert.equal(f.filter((q) => q.name === 'Pondasi unit').length, 1);
+});
+test('Tangga: riser count from height, landing splits flights, Blondel flag', () => {
+  const p = P(tangga), parts = tangga.generate(p), N = Math.round(3200 / 180);
+  assert.equal(parts.filter((q) => q.group === 'Injakan').length, N);
+  assert.equal(parts.filter((q) => q.group === 'Bordes').length, 1);
+  assert.equal(tangga.generate(P(tangga, { landing: false })).filter((q) => q.group === 'Bordes').length, 0);
+  assert.equal(tangga.info(p).find((i) => i.label.startsWith('Rumus')).ok, true); // 2*180+270 = 630
+  assert.equal(tangga.info(P(tangga, { g: 320 })).find((i) => i.label.startsWith('Rumus')).ok, false);
+  assert.ok(Math.abs(Math.max(...parts.filter((q) => q.group === 'Injakan').map((q) => q.pos[1] + q.h / 2)) - 3200) < 1e-6); // top tread = floor level
+});
+test('Rak: palet positions = bays x 2 x levels; uprights = (bays+1) x 2; beams per level above floor', () => {
+  const parts = rak.generate(P(rak));
+  assert.equal(parts.filter((q) => q.name === 'Palet kayu').length, 3 * 2 * 3);
+  assert.equal(parts.filter((q) => q.name === 'Tiang rak').length, 8);
+  assert.equal(parts.filter((q) => q.name === 'Balok beam').length, 3 * 2 * 2);
+});
+test('Rolling: slats cover the door height; opening 50% halves visible slats', () => {
+  const full = rolling.generate(P(rolling)).filter((q) => q.name === 'Bilah pintu'), half = rolling.generate(P(rolling, { open: 50 })).filter((q) => q.name === 'Bilah pintu');
+  assert.ok(half.length < full.length * 0.6 && half.length > full.length * 0.4);
+  const top = Math.max(...full.map((q) => q.pos[1] + q.h / 2));
+  assert.ok(Math.abs(top - 2800) < 3);
+});
+test('Septic: partitions = chambers - 1, resapan only when enabled, effective volume', () => {
+  assert.equal(septic.generate(P(septic, { nc: 3 })).filter((q) => q.group === 'Sekat').length, 2);
+  assert.equal(septic.generate(P(septic, { res: false })).filter((q) => q.group === 'Resapan').length, 0);
+  assert.equal(septic.info(P(septic))[0].value, `${((2400 * 1200 * 1200) / 1e9).toFixed(2)} m³`);
+});

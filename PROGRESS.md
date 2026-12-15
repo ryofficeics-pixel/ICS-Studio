@@ -12,6 +12,7 @@
 - [x] F7 Audit visual Playwright + perbaikan, ekspor SketchUp (OBJ) dan AutoCAD (DXF 3D), tampak isometrik/aksonometri, rilis 1.0.0
 - [x] F8 DXF 2D garis tampak; modul baru: Plafon, Lantai, Pagar, Kanopi, Partisi, TV (total 23)
 - [x] F9 Standar dari Cad-everything-: PDF A3 berskala + kop gambar, layer ISO, dimensi DXF 2D, DAE SketchUp; modul Pondasi, Portal, Kuda, Parkir, Talang (total 28)
+- [x] F10 Modul Odu, Tangga (baja), Rak (gudang), Rolling (door), Septic (total 33)
 
 ## Modul
 | Modul | Status |
