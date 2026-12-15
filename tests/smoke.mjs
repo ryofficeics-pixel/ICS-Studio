@@ -77,6 +77,13 @@ for (const m of MODULES.filter((x) => !want.length || want.includes(x.id))) {
   await page.locator('header button', { hasText: 'Urung' }).click();
   await page.waitForTimeout(60);
   ok((await snap()).sig === a.sig, 'undo restores');
+  // local save: named design stays in this browser, reload restores
+  page.once('dialog', (d) => d.accept('Uji lokal'));
+  await page.getByRole('button', { name: 'Simpan di perangkat' }).click();
+  await page.waitForTimeout(80);
+  ok(await page.evaluate(() => [...document.querySelectorAll('header select option')].some((o) => o.value === 'Uji lokal')), 'local save listed');
+  const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith('.library')).length);
+  ok(stored === 1, 'library key in localStorage');
   // exports
   const dl = async (label) => { const [d] = await Promise.all([page.waitForEvent('download'), (async () => { await page.getByRole('button', { name: 'Ekspor' }).click(); await page.locator('.menu .pop button', { hasText: label }).click(); })()]); const p = await d.path(); return { name: d.suggestedFilename(), buf: readFileSync(p) }; };
   const csv = await dl('Schedule (CSV)'); ok(csv.buf.toString().includes('TOTAL'), 'csv');

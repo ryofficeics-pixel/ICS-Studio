@@ -9,7 +9,7 @@ import { rabExport } from '../export/rab.js';
 import * as XLSX from 'xlsx';
 import { exportPDF } from '../export/pdf.js';
 import { viewSVG, sheetSVG, VIEWS, SHEETS } from '../elevation/elevation.js';
-import { History, store } from '../state/state.js';
+import { History, store, library } from '../state/state.js';
 import { buildPanel, el } from './panel.js';
 import { toOBJ, toDXF } from '../export/cad.js';
 import { createViewport } from '../viewport/viewport.js';
@@ -64,6 +64,27 @@ export function mount(mod, root = document.body) {
     } catch (e) { toast(`Gagal memuat: ${e.message}`, true); }
   });
 
+  const libSel = el('select', { 'aria-label': 'Desain tersimpan di perangkat ini' });
+  const delB = btn('Hapus', () => {
+    const n = libSel.value;
+    if (n && confirm(`Hapus desain "${n}" dari perangkat ini?`)) { library.remove(mod.id, n) ? toast('Desain dihapus') : toast('Gagal menghapus', true); refreshLib(); }
+  }, 'ghost');
+  function refreshLib() {
+    libSel.replaceChildren(el('option', { value: '' }, 'Buka dari perangkat…'), ...library.list(mod.id).map((n) => el('option', { value: n }, n)));
+    delB.disabled = true;
+  }
+  libSel.addEventListener('change', () => {
+    delB.disabled = !libSel.value;
+    const p = libSel.value && library.get(mod.id, libSel.value);
+    if (p) { setAll(sanitize(mod.schema, p), true); toast(`Dibuka: ${libSel.value}`); }
+  });
+  refreshLib();
+  const saveLocal = () => {
+    const n = prompt('Nama desain (disimpan di perangkat ini):', libSel.value || '');
+    if (n == null) return;
+    if (library.save(mod.id, n, params)) { toast(`Tersimpan di perangkat: ${n.trim()}`); refreshLib(); libSel.value = n.trim().slice(0, 60); delB.disabled = false; }
+    else toast('Gagal menyimpan (nama kosong atau penyimpanan browser penuh/diblokir). Pakai "Simpan ke berkas".', true);
+  };
   const exp = [
     ['Model 3D (GLB)', async () => download(`${slug(mod.name)}.glb`, await partsToGLB(parts), 'model/gltf-binary')],
     ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name, SHEETS[sheet].views), 'image/svg+xml')],
@@ -71,6 +92,8 @@ export function mount(mod, root = document.body) {
     ['PDF (gambar + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, SHEETS[sheet].views)],
     ['SketchUp (OBJ, mm, Z-atas)', () => download(`${slug(mod.name)}.obj`, toOBJ(parts, mod.name), 'text/plain')],
     ['AutoCAD (DXF 3D, mm)', () => download(`${slug(mod.name)}.dxf`, toDXF(parts), 'application/dxf')],
+    ['Simpan ke berkas (JSON)', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json')],
+    ['Muat dari berkas (JSON)', () => fileIn.click()],
     ['Schedule (CSV)', () => download(`${slug(mod.name)}-schedule.csv`, toCSV(scheduleTable(sch)), 'text/csv;charset=utf-8')],
     ['Schedule (XLSX)', () => download(`${slug(mod.name)}-schedule.xlsx`, xlsxBytes(scheduleTable(sch)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
     ['RAB-export (JSON)', () => download(`${slug(mod.name)}-rab.json`, JSON.stringify(rabExport(mod, params, parts), null, 2), 'application/json')],
@@ -84,8 +107,8 @@ export function mount(mod, root = document.body) {
     el('h1', {}, el('a', { class: 'hubl', href: '../hub/index.html', title: 'Kembali ke hub' }, 'ICS Studio'), el('span', { class: 'ver' }, '›'), mod.name, el('span', { class: 'ver' }, `v${VERSION}`)),
     undoB, redoB, presetSel, btn('Reset', () => setAll(defaults(mod.schema), true), 'ghost'),
     el('span', { class: 'sp' }),
-    btn('Simpan desain', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json'), 'ghost'),
-    btn('Muat desain', () => fileIn.click(), 'ghost'), fileIn, menu);
+    btn('Simpan di perangkat', saveLocal, 'ghost'), libSel, delB,
+    fileIn, menu);
 
   const tabDefs = [['3D', 'pane3d'], ['Elevasi 2D', 'pane2d'], ['Schedule', 'paneS']];
   const tabs = el('div', { class: 'tabs', role: 'tablist' }, tabDefs.map(([t, id], i) => el('button', { role: 'tab', 'aria-selected': i === 0, 'data-pane': id, onclick: () => showTab(id) }, t)));

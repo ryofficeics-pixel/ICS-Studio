@@ -14,7 +14,7 @@ npm run smoke    # Playwright headless atas dist via file:// (butuh Playwright)
 ```
 Buka `dist/hub/index.html` langsung (`file://`). Tanpa CDN dan tanpa permintaan jaringan; Three.js, SheetJS, jsPDF di-bundel ke tiap berkas (~1,7 MB per modul).
 
-Per modul: panel properti dari skema, preset, Undo/Redo, Simpan/Muat desain (JSON), tab 3D (orbit, grid, dimensi, Fit, Reset, explode, layer, isolasi), Elevasi 2D (depan, samping, atas), Schedule (dimensi, qty, material, m², m³, estimasi lembar), menu Ekspor.
+Per modul: panel properti dari skema, preset, Undo/Redo, Simpan di perangkat (nama bebas, tersimpan di localStorage browser masing-masing; tidak dikirim ke server), Simpan/Muat berkas JSON (di menu Ekspor), tab 3D (orbit, grid, dimensi, Fit, Reset, explode, layer, isolasi), Elevasi 2D (depan, samping, atas), Schedule (dimensi, qty, material, m², m³, estimasi lembar), menu Ekspor.
 
 ## Ekspor
 | Menu | Berkas |
@@ -40,6 +40,12 @@ Baris mengikuti `utils/rab.js` Estimator Suite; `hargaKey` = kunci `data/hargaDe
   "totalMaterial": 0, "totalUpah": 0, "total": 0 }
 ```
 Material tanpa padanan: `hargaKey: null`, harga 0, `note` meminta isi manual. Pemetaan material → kunci harga: `core/schema/materials.js`. Harga bawaan: `core/schema/prices.js` (subset). Di halaman: `window.ICS.studio`.
+
+## Penyimpanan lokal
+- Otomatis: parameter terakhir tiap modul disimpan di browser.
+- "Simpan di perangkat": desain bernama, daftar per modul, dibuka lewat "Buka dari perangkat…", dihapus lewat "Hapus".
+- Data hanya ada di browser dan alamat situs (origin) yang sama; pengguna lain tidak melihatnya. Hapus data situs atau ganti browser/alamat = data hilang. Untuk cadangan atau pindah perangkat, pakai "Simpan ke berkas".
+- Batas browser sekitar 5 MB per situs.
 
 ## Struktur
 ```

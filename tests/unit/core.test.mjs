@@ -151,3 +151,19 @@ test('nesting: pieces fit sheets, utilisation <= 1, oversize flagged, non-board 
   for (let i = 0; i < 6; i++) b.box('P', 'g', 'mdf', [0, 800], [0, 18], [0, 600]);
   assert.equal(nestSheets(b.parts)[0].sheets, 2);
 });
+
+test('library: save/list/get/remove per module, rejects empty name', async () => {
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v) };
+  const { library } = await import('../../core/state/state.js');
+  assert.equal(library.save('ics-x', '  ', { a: 1 }), false);
+  assert.equal(library.save('ics-x', 'Dapur A', { a: 1 }), true);
+  library.save('ics-x', 'Dapur B', { a: 2 });
+  library.save('ics-y', 'Lain', { a: 3 });
+  assert.deepEqual(library.list('ics-x'), ['Dapur A', 'Dapur B']);
+  assert.deepEqual(library.get('ics-x', 'Dapur B'), { a: 2 });
+  library.remove('ics-x', 'Dapur A');
+  assert.deepEqual(library.list('ics-x'), ['Dapur B']);
+  assert.equal(library.get('ics-x', 'tidak ada'), null);
+  delete globalThis.localStorage;
+});
