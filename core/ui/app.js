@@ -1,0 +1,176 @@
+// Mounts a module definition into the page: panel + 3D + 2D + schedule + export.
+import { defaults, sanitize } from '../schema/params.js';
+import { evaluate } from '../engine/index.js';
+import { bounds } from '../geometry/parts.js';
+import { scheduleTable, toCSV } from '../schedule/schedule.js';
+import { rabExport } from '../export/rab.js';
+import * as XLSX from 'xlsx';
+import { exportPDF } from '../export/pdf.js';
+import { viewSVG, sheetSVG, VIEWS } from '../elevation/elevation.js';
+import { History, store } from '../state/state.js';
+import { buildPanel, el } from './panel.js';
+import { createViewport } from '../viewport/viewport.js';
+import { download, partsToGLB } from '../export/export.js';
+import { VERSION } from '../version.js';
+
+export function toast(msg, err = false) {
+  const t = el('div', { class: 'toast' + (err ? ' err' : ''), role: 'status' }, msg);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+const fmtN = (v, n = 2) => v.toLocaleString('id-ID', { minimumFractionDigits: n, maximumFractionDigits: n });
+function xlsxBytes(table) { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(table), 'Schedule'); return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }); }
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+export function mount(mod, root = document.body) {
+  if (mod.kind === 'page') return mod.render(root);
+  const key = `ics.${mod.id}.params`;
+  let params = sanitize(mod.schema, store.get(key) || defaults(mod.schema));
+  const hist = new History(params);
+  let parts = [], sch = null, view = mod.defaultView || 'front', raf = 0;
+
+  const panelHost = el('div');
+  const vpHost = el('div', { class: 'vp' });
+  const elevHost = el('div', { class: 'elev' });
+  const schedHost = el('div', { class: 'sched' });
+  const status = el('div', { class: 'status', 'aria-live': 'polite' });
+  const layerHost = el('div', { class: 'layers' });
+  const printHost = el('section', { class: 'print-only' });
+  const btn = (txt, fn, cls = '', attrs = {}) => el('button', { type: 'button', class: cls, onclick: fn, ...attrs }, txt);
+
+  const undoB = btn('↶ Urung', () => jump(hist.undo()), 'ghost', { title: 'Urung (Ctrl+Z)' });
+  const redoB = btn('↷ Ulang', () => jump(hist.redo()), 'ghost', { title: 'Ulang (Ctrl+Y)' });
+  const presetSel = el('select', { 'aria-label': 'Preset' }, el('option', { value: '' }, 'Preset…'), mod.presets.map((p, i) => el('option', { value: i }, p.name)));
+  presetSel.addEventListener('change', () => {
+    const p = mod.presets[presetSel.value];
+    presetSel.value = '';
+    if (p) setAll(sanitize(mod.schema, { ...defaults(mod.schema), ...p.params }), true);
+  });
+  const fileIn = el('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+  fileIn.addEventListener('change', async () => {
+    const f = fileIn.files[0];
+    fileIn.value = '';
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.format !== 'ICS-Studio-Design' || d.module !== mod.id) throw new Error(`Berkas bukan desain ${mod.name}`);
+      setAll(sanitize(mod.schema, d.params), true);
+      toast('Desain dimuat');
+    } catch (e) { toast(`Gagal memuat: ${e.message}`, true); }
+  });
+
+  const exp = [
+    ['Model 3D (GLB)', async () => download(`${slug(mod.name)}.glb`, await partsToGLB(parts), 'model/gltf-binary')],
+    ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name), 'image/svg+xml')],
+    ['Cetak', () => { printHost.innerHTML = `<h2>${mod.name} v${VERSION}</h2>${sheetSVG(parts, mod.name)}${tableHTML()}`; window.print(); }],
+    ['PDF (gambar + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`)],
+    ['Schedule (CSV)', () => download(`${slug(mod.name)}-schedule.csv`, toCSV(scheduleTable(sch)), 'text/csv;charset=utf-8')],
+    ['Schedule (XLSX)', () => download(`${slug(mod.name)}-schedule.xlsx`, xlsxBytes(scheduleTable(sch)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
+    ['RAB-export (JSON)', () => download(`${slug(mod.name)}-rab.json`, JSON.stringify(rabExport(mod, params, parts), null, 2), 'application/json')],
+  ];
+  const menu = el('div', { class: 'menu' }, btn('Ekspor ▾', (e) => { e.stopPropagation(); menu.classList.toggle('open'); }, 'pri'),
+    el('div', { class: 'pop' }, exp.map(([t, fn]) => btn(t, async () => { menu.classList.remove('open'); try { await fn(); } catch (err) { toast(`Ekspor gagal: ${err.message}`, true); } }))));
+  document.addEventListener('click', () => menu.classList.remove('open'));
+
+  const header = el('header', {},
+    el('h1', {}, el('a', { class: 'hubl', href: '../hub/index.html', title: 'Kembali ke hub' }, 'ICS Studio'), '/', mod.name, el('span', { class: 'ver' }, `v${VERSION}`)),
+    undoB, redoB, presetSel, btn('Reset', () => setAll(defaults(mod.schema), true), 'ghost'),
+    el('span', { class: 'sp' }),
+    btn('Simpan desain', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json'), 'ghost'),
+    btn('Muat desain', () => fileIn.click(), 'ghost'), fileIn, menu);
+
+  const tabDefs = [['3D', 'pane3d'], ['Elevasi 2D', 'pane2d'], ['Schedule', 'paneS']];
+  const tabs = el('div', { class: 'tabs', role: 'tablist' }, tabDefs.map(([t, id], i) => el('button', { role: 'tab', 'aria-selected': i === 0, 'data-pane': id, onclick: () => showTab(id) }, t)));
+  const viewBtns = Object.entries(VIEWS).map(([v, t]) => btn(t, () => { view = v; drawElev(); }, '', { 'data-view': v }));
+
+  const exploderEl = el('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: 0, 'aria-label': 'Explode', oninput: (e) => vp.setExplode(+e.target.value) });
+  const isoB = btn('Isolasi bagian', () => {
+    const on = isoB.classList.contains('on');
+    if (!on && !vp.selected()) return toast('Klik sebuah bagian di 3D dulu');
+    isoB.classList.toggle('on', vp.isolate(!on));
+  });
+  const tools = el('div', { class: 'vptools' },
+    btn('Fit', () => vp.fit()), btn('Reset kamera', () => { exploderEl.value = 0; vp.reset(); }),
+    el('label', {}, 'Explode ', exploderEl),
+    el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => vp.setDims(e.target.checked) }), 'Dimensi'),
+    el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => vp.setGrid(e.target.checked) }), 'Grid'),
+    isoB, btn('Tampilkan semua', () => { vp.clearSelection(); isoB.classList.remove('on'); }),
+    layerHost);
+
+  const pane3d = el('div', { class: 'pane show', id: 'pane3d' }, tools, vpHost);
+  const pane2d = el('div', { class: 'pane', id: 'pane2d' }, el('div', { class: 'vptools' }, viewBtns, btn('Unduh SVG', exp[1][1], 'ghost')), elevHost);
+  const paneS = el('div', { class: 'pane', id: 'paneS' }, schedHost);
+  const app = el('div', { class: 'app' }, header, el('div', { class: 'body' }, el('aside', { class: 'panel', 'aria-label': 'Properti' }, panelHost), el('main', { class: 'main' }, tabs, el('div', { style: 'min-height:0;display:grid' }, pane3d, pane2d, paneS), status)));
+  root.append(app, printHost);
+
+  function showTab(id) {
+    for (const t of tabs.children) t.setAttribute('aria-selected', t.dataset.pane === id);
+    for (const p of [pane3d, pane2d, paneS]) p.classList.toggle('show', p.id === id);
+    if (id === 'pane3d') vp.resize();
+  }
+
+  const vp = createViewport(vpHost);
+  vp.onSelect((p) => { if (!p) isoB.classList.remove('on'); statusLine(p); });
+  const panel = buildPanel(panelHost, mod.schema, params, (k, v, commit) => {
+    params = sanitize(mod.schema, { ...params, [k]: v });
+    schedule();
+    if (commit) { panel.update(params); hist.push(params); store.set(key, params); syncHist(); }
+  });
+
+  function tableHTML() {
+    const t = scheduleTable(sch);
+    const num = (i) => (i >= 3 && i !== 7 ? ' class="n"' : '');
+    return `<table class="tbl"><thead><tr>${t[0].map((h, i) => `<th${num(i)}>${h}</th>`).join('')}</tr></thead><tbody>${t.slice(1, -1).map((r) => `<tr>${r.map((c, i) => `<td${num(i)}>${typeof c === 'number' && i >= 8 ? fmtN(c, i === 8 ? 3 : 4) : String(c).replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${t[t.length - 1].map((c, i) => `<td${num(i)}>${typeof c === 'number' && i >= 8 ? fmtN(c, i === 8 ? 3 : 4) : c}</td>`).join('')}</tr></tfoot></table>`;
+  }
+
+  function statusLine(sel) {
+    const b = bounds(parts);
+    const [w, h, d] = b.size.map(Math.round);
+    status.textContent = '';
+    status.append(el('span', {}, `${parts.length} bagian`), el('span', {}, `Ukuran total ${w} × ${h} × ${d} mm`), el('span', {}, `Luas ${fmtN(sch.totals.area, 2)} m²`), el('span', {}, `Volume ${fmtN(sch.totals.volume, 3)} m³`));
+    if (sel) status.append(el('strong', {}, `Terpilih: ${sel.name} (${Math.round(sel.w)}×${Math.round(sel.h)}×${Math.round(sel.d)} mm, ${sel.material})`));
+  }
+
+  function drawElev() {
+    elevHost.innerHTML = viewSVG(parts, view, { width: 900, title: `${mod.name}: ${VIEWS[view]}` });
+    for (const b of viewBtns) b.classList.toggle('on', b.dataset.view === view);
+  }
+
+  function recompute() {
+    raf = 0;
+    try {
+      ({ parts, schedule: sch } = evaluate(mod, params));
+    } catch (e) { toast(`Parameter tidak valid: ${e.message}`, true); return; }
+    vp.setParts(parts);
+    const groups = [...new Set(parts.map((p) => p.group))];
+    if (layerHost.dataset.g !== groups.join('|')) {
+      layerHost.dataset.g = groups.join('|');
+      layerHost.replaceChildren(...groups.map((g) => el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => vp.setLayer(g, e.target.checked) }), g)));
+    }
+    drawElev();
+    schedHost.innerHTML = tableHTML();
+    statusLine(vp.selected());
+  }
+  function schedule() { if (!raf) raf = requestAnimationFrame(recompute); }
+  function syncHist() { undoB.disabled = !hist.canUndo; redoB.disabled = !hist.canRedo; }
+  function jump(p) { params = p; panel.update(params); store.set(key, params); syncHist(); recompute(); }
+  function setAll(p, commit) { params = p; panel.update(params); if (commit) { hist.push(params); store.set(key, params); } syncHist(); recompute(); }
+
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || /input|select|textarea/i.test(e.target.tagName) && e.target.type !== 'range') return;
+    if (e.key === 'z') { e.preventDefault(); jump(hist.undo()); } else if (e.key === 'y') { e.preventDefault(); jump(hist.redo()); }
+  });
+
+  syncHist();
+  recompute();
+  // Test/automation hook (read-mostly).
+  window.ICS = window.ICS || {};
+  window.ICS.studio = {
+    mod, get params() { return params; }, get parts() { return parts; }, get schedule() { return sch; }, vp,
+    setParam: (k, v) => { params = sanitize(mod.schema, { ...params, [k]: v }); panel.update(params); hist.push(params); recompute(); },
+    glb: async () => (await partsToGLB(parts)).byteLength,
+    rab: () => rabExport(mod, params, parts),
+    nParams: () => Object.keys(params).length,
+  };
+}

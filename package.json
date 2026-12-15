@@ -1,0 +1,19 @@
+{
+  "name": "ics-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ICS Studio: parametric architecture/interior configurator suite (clean-room).",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "three": "^0.187.0",
+    "xlsx": "^0.18.5"
+  }
+}
