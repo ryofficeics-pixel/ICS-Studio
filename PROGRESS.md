@@ -7,7 +7,7 @@
 - [x] F2 ICS-Bukaan, ICS-Wall
 - [x] F3 ICS-Tidur, ICS-Duduk, ICS-Meja, ICS-Vanity, ICS-Dapur, ICS-Island, ICS-Tub
 - [x] F4 ICS-Atap, ICS-Naik
-- [ ] F5 ICS-Gorden, ICS-Pendant, ICS-Kamar, ICS-Ruang, ICS-UI
+- [x] F5 ICS-Gorden, ICS-Pendant, ICS-Kamar, ICS-Ruang, ICS-UI
 - [ ] F6 Hub, integrasi RAB, README, polish, QA akhir
 
 ## Modul
@@ -25,3 +25,8 @@
 | ICS-Tub | selesai, tes unit + smoke lulus |
 | ICS-Atap | selesai, tes unit + smoke lulus |
 | ICS-Naik | selesai, tes unit + smoke lulus |
+| ICS-Gorden | selesai, tes unit + smoke lulus |
+| ICS-Pendant | selesai, tes unit + smoke lulus |
+| ICS-Kamar | selesai, tes unit + smoke lulus |
+| ICS-Ruang | selesai, tes unit + smoke lulus |
+| ICS-Ui | selesai, tes unit + smoke lulus |
