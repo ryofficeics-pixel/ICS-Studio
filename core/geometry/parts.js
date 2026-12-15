@@ -114,13 +114,16 @@ export function validateParts(parts) {
   return errs;
 }
 
-// Penetration overlaps between unrotated box parts (> tol mm on every axis). Returns [idA, idB, depth] list.
+// AABB of box parts whose rotation is a multiple of 90 deg (exact); other parts are not checked.
+const quarter = (p) => !p.shape && (p.rot || [0, 0, 0]).every((r) => Math.abs(r / 90 - Math.round(r / 90)) < 1e-4);
+
+// Penetration overlaps (> tol mm on every axis). Returns [idA, idB, depth] list.
 export function findOverlaps(parts, tol = 1) {
-  const bx = parts.filter((p) => !p.shape && (p.rot || [0, 0, 0]).every((r) => r === 0));
+  const bx = parts.filter(quarter).map((p) => ({ id: p.id, ...bounds([p]) }));
   const out = [];
   for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) {
     const a = bx[i], b = bx[j];
-    const ov = [0, 1, 2].map((k) => { const s = [a.w, a.h, a.d][k] / 2 + [b.w, b.h, b.d][k] / 2; return s - Math.abs(a.pos[k] - b.pos[k]); });
+    const ov = [0, 1, 2].map((k) => Math.min(a.max[k], b.max[k]) - Math.max(a.min[k], b.min[k]));
     if (ov.every((v) => v > tol)) out.push([a.id, b.id, Math.min(...ov)]);
   }
   return out;

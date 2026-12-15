@@ -38,7 +38,7 @@ function leaf(b, p, g, sgn) {
   const { lw, lbot, lh } = g, t = p.lt, sw = Math.min(p.sw, lw / 3), ytop = lbot + lh;
   const X = (a, c) => (sgn > 0 ? [a, c] : [-c, -a]);
   const box = (n, grp, m, xa, xb, ya, yb, za, zb) => b.box(n, grp, m, X(xa, xb), [ya, yb], [za, zb]);
-  const fm = mk(p), z = [-t / 2, t / 2], x0 = GAP, x1 = GAP + lw;
+  const fm = mk(p), z = [-t / 2, t / 2], x0 = GAP - t / 2 - HP, x1 = x0 + lw; // hinge axis sits t/2 inside the opening so a 90deg leaf clears the jamb
   box('Stile', 'Daun', fm, x0, x0 + sw, lbot, ytop, ...z);
   box('Stile', 'Daun', fm, x1 - sw, x1, lbot, ytop, ...z);
   const ix0 = x0 + sw, ix1 = x1 - sw;
@@ -90,7 +90,7 @@ export default {
     const place = (sgn) => {
       const lb = new Builder();
       leaf(lb, p, g, sgn);
-      b.merge(lb.parts, sgn > 0 && g.nLeaf === 2 ? 'Daun kiri' : sgn < 0 && g.nLeaf === 2 ? 'Daun kanan' : 'Daun', [sgn * -p.w / 2, 0, 0], -sgn * d * a);
+      b.merge(lb.parts, sgn > 0 && g.nLeaf === 2 ? 'Daun kiri' : sgn < 0 && g.nLeaf === 2 ? 'Daun kanan' : 'Daun', [sgn * (-p.w / 2 + p.lt / 2 + HP), 0, 0], -sgn * d * a);
     };
     if (g.nLeaf === 2) { place(1); place(-1); } else place(p.hinge === 'left' ? 1 : -1);
     if (p.wall) {
