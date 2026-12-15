@@ -2,12 +2,23 @@
 import { corners, bounds } from '../geometry/parts.js';
 import { mat } from '../schema/materials.js';
 
-export const VIEWS = { front: 'Depan', side: 'Samping kiri', top: 'Atas / denah' };
+export const VIEWS = { front: 'Depan', side: 'Samping kiri', top: 'Atas / denah', iso: 'Isometrik', axon: 'Aksonometri' };
+// Sheet choices for SVG / print / PDF export.
+export const SHEETS = {
+  ortho: { label: 'Tampak ortogonal (depan, samping, atas)', views: ['front', 'side', 'top'] },
+  iso: { label: 'Isometrik', views: ['iso'] },
+  axon: { label: 'Aksonometri (denah 45°, tinggi vertikal)', views: ['axon'] },
+  all: { label: 'Semua (ortogonal + isometrik + aksonometri)', views: ['front', 'side', 'top', 'iso', 'axon'] },
+};
+const C = Math.SQRT1_2, PITCH = Math.atan(Math.SQRT1_2); // 35.264°: true isometric
 // screen u/v from world x,y,z ; depth: larger = nearer to the viewer
 const PROJ = {
   front: ([x, y, z]) => [x, -y, z],
   side: ([x, y, z]) => [z, -y, -x],
   top: ([x, y, z]) => [x, z, y],
+  // yaw 45°; zr larger = nearer. iso tilts by PITCH, axon = plan-oblique (plan at true scale, heights vertical).
+  iso: ([x, y, z]) => { const zr = C * (z - x); return [C * (x + z), -(y * Math.cos(PITCH) - zr * Math.sin(PITCH)), zr * Math.cos(PITCH) + y * Math.sin(PITCH)]; },
+  axon: ([x, y, z]) => { const zr = C * (z - x); return [C * (x + z), zr - y, zr + y]; },
 };
 
 function hull(pts) {
@@ -36,6 +47,7 @@ export function project(parts, view = 'front') {
 
 // Self-contained SVG string. opts: {width px, dims bool, title}
 export function viewSVG(parts, view = 'front', { width = 800, dims = true, title = '' } = {}) {
+  if (view === 'iso' || view === 'axon') dims = false; // shortcut: no dimension lines on skewed views, size is in the schedule
   const { items, box } = project(parts, view);
   const w = box.x1 - box.x0, h = box.y1 - box.y0;
   const m = Math.max(w, h) * 0.14 + 20; // margin (room for dimension lines)
@@ -62,14 +74,13 @@ export function viewSVG(parts, view = 'front', { width = 800, dims = true, title
 }
 
 // One sheet with all three views side by side (for SVG export / print).
-export function sheetSVG(parts, title = '') {
-  const vs = ['front', 'side', 'top'];
-  const W = 600;
+export function sheetSVG(parts, title = '', vs = SHEETS.ortho.views) {
+  const W = vs.length > 3 ? 450 : 600, n = vs.length;
   const svgs = vs.map((v) => viewSVG(parts, v, { width: W, title: `${title} ${VIEWS[v]}`.trim() }));
   const hs = svgs.map((s) => +s.match(/height="(\d+)"/)[1]);
   const H = Math.max(...hs);
   const inner = svgs.map((s, i) => s.replace('<svg ', `<svg x="${i * (W + 20)}" y="0" `)).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${3 * W + 40} ${H}" width="${3 * W + 40}" height="${H}"><rect width="100%" height="100%" fill="#fff"/>${inner}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n * (W + 20)} ${H}" width="${n * (W + 20)}" height="${H}"><rect width="100%" height="100%" fill="#fff"/>${inner}</svg>`;
 }
 
 export { bounds };

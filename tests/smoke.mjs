@@ -83,6 +83,12 @@ for (const m of MODULES.filter((x) => !want.length || want.includes(x.id))) {
   const xl = await dl('Schedule (XLSX)'); ok(xl.buf[0] === 0x50 && xl.buf[1] === 0x4b, 'xlsx zip');
   const svg = await dl('Gambar 2D (SVG)'); ok(svg.buf.toString().includes('<svg'), 'svg');
   const rab = await dl('RAB-export'); const rj = JSON.parse(rab.buf.toString()); ok(rj.format === 'ICS-RAB' && rj.rows.length > 0, 'rab json');
+  const obj = await dl('SketchUp'); ok(obj.name.endsWith('.obj') && /\nf \d+/.test(obj.buf.toString()), 'obj');
+  const dxf = await dl('AutoCAD'); ok(dxf.buf.toString().includes('3DFACE') && dxf.buf.toString().trimEnd().endsWith('EOF'), 'dxf');
+  await page.getByRole('button', { name: 'Ekspor' }).click(); await page.selectOption('.menu .pop select', 'iso'); await page.mouse.click(5, 400);
+  const svgIso = await dl('Gambar 2D (SVG)'); ok(svgIso.buf.toString().includes('data-view="iso"') && !svgIso.buf.toString().includes('data-view="front"'), 'svg iso sheet');
+  await page.getByRole('button', { name: 'Ekspor' }).click(); await page.selectOption('.menu .pop select', 'axon'); await page.mouse.click(5, 400);
+  const svgAx = await dl('Gambar 2D (SVG)'); ok(svgAx.buf.toString().includes('data-view="axon"'), 'svg axon sheet');
   const pdf = await dl('PDF'); ok(pdf.buf.subarray(0, 4).toString() === '%PDF', 'pdf');
   const glbOk = await page.evaluate(async () => { try { return await window.ICS.studio.glb(); } catch (e) { return String(e); } });
   ok(typeof glbOk === 'number' && glbOk > 100, `glb ${glbOk}`);

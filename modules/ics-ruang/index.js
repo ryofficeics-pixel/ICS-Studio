@@ -39,7 +39,7 @@ const slotOf = (id) => id.split('.')[0];
 export default {
   id: 'ics-ruang', name: 'ICS-Ruang', code: 'RNG', phase: 'F5', description: 'Denah ruang 2D dengan penempatan modul lain.',
   icon: '<rect x="3" y="3" width="18" height="18"/><path d="M3 12h7M14 12h7M12 3v6M12 15v6"/>',
-  schema, defaultView: 'top',
+  schema, defaultView: 'top', viewDir3d: [0.4, 1.7, 0.9],
   presets: [
     { name: 'Kamar dengan lemari dan meja', params: {} },
     { name: 'Ruang kosong', params: { k0: 'none', k1: 'none', k2: 'none' } },

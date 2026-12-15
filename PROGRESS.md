@@ -9,6 +9,7 @@
 - [x] F4 ICS-Atap, ICS-Naik
 - [x] F5 ICS-Gorden, ICS-Pendant, ICS-Kamar, ICS-Ruang, ICS-UI
 - [x] F6 Hub, integrasi RAB, README, polish, QA akhir (README, nesting, laporan riset, dependensi, tes)
+- [x] F7 Audit visual Playwright + perbaikan, ekspor SketchUp (OBJ) dan AutoCAD (DXF 3D), tampak isometrik/aksonometri, rilis 1.0.0
 
 ## Modul
 | Modul | Status |

@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { project, VIEWS } from '../elevation/elevation.js';
+import { project, VIEWS, SHEETS } from '../elevation/elevation.js';
 import { mat } from '../schema/materials.js';
 import { scheduleTable } from '../schedule/schedule.js';
 import { VERSION } from '../version.js';
@@ -8,12 +8,12 @@ import { VERSION } from '../version.js';
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 // Vector drawing of the three views (page 1) + schedule table. Returns the jsPDF doc.
-export function buildPDF(mod, parts, sch) {
+export function buildPDF(mod, parts, sch, views = SHEETS.ortho.views) {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   doc.setFontSize(14);
   doc.text(`${mod.name}  v${VERSION}`, 10, 12);
-  const cellW = 90, cellH = 150;
-  ['front', 'side', 'top'].forEach((v, i) => {
+  const cellW = (277 - 4 * (views.length - 1)) / views.length, cellH = 150;
+  views.forEach((v, i) => {
     const { items, box } = project(parts, v);
     const w = box.x1 - box.x0, h = box.y1 - box.y0, k = Math.min((cellW - 6) / w, (cellH - 20) / h);
     const ox = 10 + i * (cellW + 4) + (cellW - w * k) / 2, oy = 28;
@@ -35,6 +35,6 @@ export function buildPDF(mod, parts, sch) {
   return doc;
 }
 
-export function exportPDF(mod, parts, sch, name) {
-  buildPDF(mod, parts, sch).save(name);
+export function exportPDF(mod, parts, sch, name, views) {
+  buildPDF(mod, parts, sch, views).save(name);
 }

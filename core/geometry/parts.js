@@ -76,7 +76,7 @@ export function rotAlong(u) {
 const rotY = (d) => { const c = Math.cos(d * RAD), s = Math.sin(d * RAD); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
 const mulM = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
 // three.js Euler XYZ rotation matrix = Rx * Ry * Rz.
-function eulerM([rx, ry, rz]) {
+export function eulerM([rx, ry, rz]) {
   const [a, b, c] = [rx, ry, rz].map((v) => v * RAD);
   const Rx = [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]];
   const Ry = [[Math.cos(b), 0, Math.sin(b)], [0, 1, 0], [-Math.sin(b), 0, Math.cos(b)]];

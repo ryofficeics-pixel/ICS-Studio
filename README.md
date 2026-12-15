@@ -9,6 +9,7 @@ Suite konfigurator parametrik arsitektur dan interior di browser (clean-room). T
 npm install
 npm run build    # dist/<modul>/index.html (satu berkas, offline) + dist/hub/index.html
 npm test         # unit test (node:test)
+npm run production  # test + build
 npm run smoke    # Playwright headless atas dist via file:// (butuh Playwright)
 ```
 Buka `dist/hub/index.html` langsung (`file://`). Tanpa CDN dan tanpa permintaan jaringan; Three.js, SheetJS, jsPDF di-bundel ke tiap berkas (~1,7 MB per modul).
@@ -19,10 +20,14 @@ Per modul: panel properti dari skema, preset, Undo/Redo, Simpan/Muat desain (JSO
 | Menu | Berkas |
 |---|---|
 | 3D | GLB (meter) |
-| 2D | SVG tiga tampak |
-| Cetak / PDF | cetak browser; PDF vektor + schedule |
+| SketchUp | OBJ (mm, sumbu Z ke atas; di dialog impor pilih satuan Milimeter) |
+| AutoCAD | DXF R12 3D (3DFACE per layer = grup bagian, mm) |
+| 2D | SVG (lembar sesuai pilihan tampak) |
+| Cetak / PDF | cetak browser; PDF vektor + schedule (tampak sesuai pilihan) |
 | Schedule | CSV, XLSX |
 | RAB | JSON "ICS-RAB v2" |
+
+Pilihan **Tampak SVG / Cetak / PDF** (di menu Ekspor): ortogonal (depan, samping, atas), isometrik (yaw 45°, miring 35,264°), aksonometri (denah diputar 45°, tinggi vertikal skala penuh), atau semuanya. Tab Elevasi 2D juga punya tombol Isometrik dan Aksonometri.
 
 ### ICS-RAB v2
 Baris mengikuti `utils/rab.js` Estimator Suite; `hargaKey` = kunci `data/hargaDefault.js`.
@@ -51,6 +56,8 @@ Part: `{id,name,group,w,h,d,pos,rot,material,qty,shape?}`; mm; x kanan, y atas, 
 
 ## Keterbatasan
 - Overlap hanya dicek untuk kotak berotasi kelipatan 90°; part miring dan silinder hanya dicek batas.
+- OBJ/DXF: hanya geometri (tanpa warna/material; silinder = prisma 16 sisi); DXF belum berisi gambar 2D (garis tampak). Belum diuji impor di SketchUp/AutoCAD sungguhan.
+- Isometrik/aksonometri: urutan gambar per bagian (painter), bukan penghilangan garis tersembunyi; tanpa garis dimensi.
 - Nesting lembar: heuristik shelf, bukan optimal; hanya MDF/multipleks/HPL.
 - Pemetaan harga sebagian perkiraan (MDF/HPL ≈ triplek, hardware per 4 part = 1 set, penutup atap ≈ spandek). Cek kolom `note`.
 - ICS-Atap: pelana/limas kemiringan sama, tanpa dormer/talang. ICS-Kamar: tata letak tetap. ICS-Ruang: item dijepit di dalam ruang, tanpa penghindaran tabrakan otomatis.

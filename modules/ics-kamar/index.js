@@ -27,7 +27,7 @@ const wp = () => sanitize(bukaan.schema, { type: 'jendela', w: 1200, h: 1200, si
 export default {
   id: 'ics-kamar', name: 'ICS-Kamar', code: 'KMR', phase: 'F5', description: 'Kamar tidur dari modul lain: tempat tidur, nakas, lemari, pintu, jendela.',
   icon: '<path d="M3 20V6M21 20v-5M3 15h18M3 11h8a3 3 0 013 3v1M3 20h18"/>',
-  schema,
+  schema, viewDir3d: [0.4, 1.7, 0.9],
   presets: [
     { name: 'Kamar utama', params: { w: 4200, d: 4800, bed: 1800 } },
     { name: 'Kamar standar', params: {} },

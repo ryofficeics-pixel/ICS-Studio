@@ -8,9 +8,10 @@ import { scheduleTable, toCSV } from '../schedule/schedule.js';
 import { rabExport } from '../export/rab.js';
 import * as XLSX from 'xlsx';
 import { exportPDF } from '../export/pdf.js';
-import { viewSVG, sheetSVG, VIEWS } from '../elevation/elevation.js';
+import { viewSVG, sheetSVG, VIEWS, SHEETS } from '../elevation/elevation.js';
 import { History, store } from '../state/state.js';
 import { buildPanel, el } from './panel.js';
+import { toOBJ, toDXF } from '../export/cad.js';
 import { createViewport } from '../viewport/viewport.js';
 import { download, partsToGLB } from '../export/export.js';
 import { VERSION } from '../version.js';
@@ -30,7 +31,7 @@ export function mount(mod, root = document.body) {
   const key = `ics.${mod.id}.params`;
   let params = sanitize(mod.schema, store.get(key) || defaults(mod.schema));
   const hist = new History(params);
-  let parts = [], sch = null, view = mod.defaultView || 'front', raf = 0;
+  let parts = [], sch = null, view = mod.defaultView || 'front', sheet = 'ortho', raf = 0;
 
   const panelHost = el('div');
   const infoHost = el('div', { class: 'info', 'aria-live': 'polite' });
@@ -65,19 +66,22 @@ export function mount(mod, root = document.body) {
 
   const exp = [
     ['Model 3D (GLB)', async () => download(`${slug(mod.name)}.glb`, await partsToGLB(parts), 'model/gltf-binary')],
-    ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name), 'image/svg+xml')],
-    ['Cetak', () => { printHost.innerHTML = `<h2>${mod.name} v${VERSION}</h2>${sheetSVG(parts, mod.name)}${tableHTML()}`; window.print(); }],
-    ['PDF (gambar + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`)],
+    ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name, SHEETS[sheet].views), 'image/svg+xml')],
+    ['Cetak', () => { printHost.innerHTML = `<h2>${mod.name} v${VERSION}</h2>${sheetSVG(parts, mod.name, SHEETS[sheet].views)}${tableHTML()}`; window.print(); }],
+    ['PDF (gambar + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, SHEETS[sheet].views)],
+    ['SketchUp (OBJ, mm, Z-atas)', () => download(`${slug(mod.name)}.obj`, toOBJ(parts, mod.name), 'text/plain')],
+    ['AutoCAD (DXF 3D, mm)', () => download(`${slug(mod.name)}.dxf`, toDXF(parts), 'application/dxf')],
     ['Schedule (CSV)', () => download(`${slug(mod.name)}-schedule.csv`, toCSV(scheduleTable(sch)), 'text/csv;charset=utf-8')],
     ['Schedule (XLSX)', () => download(`${slug(mod.name)}-schedule.xlsx`, xlsxBytes(scheduleTable(sch)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
     ['RAB-export (JSON)', () => download(`${slug(mod.name)}-rab.json`, JSON.stringify(rabExport(mod, params, parts), null, 2), 'application/json')],
   ];
+  const sheetSel = el('select', { 'aria-label': 'Tampak untuk SVG, Cetak, PDF', onchange: () => { sheet = sheetSel.value; } }, Object.entries(SHEETS).map(([k, v]) => el('option', { value: k }, v.label)));
   const menu = el('div', { class: 'menu' }, btn('Ekspor ▾', (e) => { e.stopPropagation(); menu.classList.toggle('open'); }, 'pri'),
-    el('div', { class: 'pop' }, exp.map(([t, fn]) => btn(t, async () => { menu.classList.remove('open'); try { await fn(); } catch (err) { toast(`Ekspor gagal: ${err.message}`, true); } }))));
+    el('div', { class: 'pop', onclick: (e) => e.stopPropagation() }, el('label', { class: 'sheetopt' }, 'Tampak SVG / Cetak / PDF', sheetSel), exp.map(([t, fn]) => btn(t, async () => { menu.classList.remove('open'); try { await fn(); } catch (err) { toast(`Ekspor gagal: ${err.message}`, true); } }))));
   document.addEventListener('click', () => menu.classList.remove('open'));
 
   const header = el('header', {},
-    el('h1', {}, el('a', { class: 'hubl', href: '../hub/index.html', title: 'Kembali ke hub' }, 'ICS Studio'), '/', mod.name, el('span', { class: 'ver' }, `v${VERSION}`)),
+    el('h1', {}, el('a', { class: 'hubl', href: '../hub/index.html', title: 'Kembali ke hub' }, 'ICS Studio'), el('span', { class: 'ver' }, '›'), mod.name, el('span', { class: 'ver' }, `v${VERSION}`)),
     undoB, redoB, presetSel, btn('Reset', () => setAll(defaults(mod.schema), true), 'ghost'),
     el('span', { class: 'sp' }),
     btn('Simpan desain', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json'), 'ghost'),
@@ -113,7 +117,7 @@ export function mount(mod, root = document.body) {
     if (id === 'pane3d') vp.resize();
   }
 
-  const vp = createViewport(vpHost);
+  const vp = createViewport(vpHost, mod.viewDir3d);
   vp.onSelect((p) => { if (!p) isoB.classList.remove('on'); statusLine(p); });
   const panel = buildPanel(panelHost, mod.schema, params, (k, v, commit) => {
     params = sanitize(mod.schema, { ...params, [k]: v });

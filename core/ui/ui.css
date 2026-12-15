@@ -16,7 +16,7 @@ input[type=range]{accent-color:var(--acc);width:100%}
 .app>header h1{font-size:16px;margin:0 8px 0 0;display:flex;align-items:center;gap:8px}
 .app>header .ver{color:var(--mut);font-weight:400;font-size:12px}
 .app>header .sp{flex:1}
-.hubl{display:inline-flex;color:var(--acc);text-decoration:none;font-weight:600}
+.hubl{display:inline-flex;align-items:center;min-height:32px;color:var(--acc);text-decoration:none;font-weight:600}
 .body{display:grid;grid-template-columns:330px 1fr;min-height:0}
 .panel{overflow:auto;background:var(--surf);border-right:1px solid var(--line);padding:6px 12px 24px}
 .grp{border-bottom:1px solid var(--line);padding:4px 0}
@@ -58,7 +58,7 @@ table.tbl{border-collapse:collapse;width:100%;background:var(--surf)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:var(--r);z-index:50;max-width:80vw}
 .toast.err{background:var(--err)}
 .print-only{display:none}
-@media (max-width:820px){.body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.panel{max-height:38vh;border-right:0;border-bottom:1px solid var(--line)}}
+@media (max-width:820px){.app{height:auto;min-height:100vh}.body{grid-template-columns:1fr;grid-template-rows:auto auto}.main{order:-1;height:88vh}.vp{min-height:40vh}.panel{max-height:none;border-right:0;border-top:1px solid var(--line)}}
 @media print{body>*:not(.print-only){display:none!important}.print-only{display:block!important;padding:10mm}.print-only svg{max-width:100%;height:auto}.print-only h2{margin:0 0 4mm}.tbl{font-size:10px}@page{size:A4 landscape;margin:8mm}}
 .info{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}.info h3{margin:0 0 6px;font-size:13px}
 .inf{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:2px 0}.inf.ok strong{color:var(--acc)}.inf.bad strong{color:var(--warn)}
@@ -74,3 +74,5 @@ table.tbl{border-collapse:collapse;width:100%;background:var(--surf)}
 .sect{margin:26px 0}.sect h2{border-bottom:1px solid var(--line);padding-bottom:6px}
 .demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .sw{width:84px;height:54px;border-radius:6px;border:1px solid var(--line);font-size:11px;padding:4px;color:#fff}
+.info:empty{display:none}
+.sheetopt{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);padding:4px 6px 8px;border-bottom:1px solid var(--line)}

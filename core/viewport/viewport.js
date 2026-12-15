@@ -30,7 +30,7 @@ export function buildObject(parts, { edges = true } = {}) {
 
 const stub = () => ({ stub: true, setParts() {}, fit() {}, reset() {}, setExplode() {}, setDims() {}, setGrid() {}, setLayer() {}, isolate() {}, onSelect() {}, stats: () => ({ total: 0, visible: 0 }), resize() {}, clearSelection() {}, selected: () => null });
 
-export function createViewport(host) {
+export function createViewport(host, dir3d) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -58,7 +58,7 @@ export function createViewport(host) {
   let explode = 0, showDims = true, showGrid = true, isolateId = null, selId = null;
   const layers = new Map();
   const selCbs = [];
-  const DEFDIR = new THREE.Vector3(1, 0.75, 1.5).normalize();
+  const DEFDIR = new THREE.Vector3(...(dir3d || [1, 0.75, 1.5])).normalize();
 
   function center() { return new THREE.Vector3(...box.min.map((v, i) => (v + box.max[i]) / 2)); }
   function radius() { return Math.max(1, Math.hypot(...box.size) / 2); }
