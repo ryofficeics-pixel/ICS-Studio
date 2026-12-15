@@ -17,5 +17,12 @@ import kamar from './ics-kamar/index.js';
 import ruang from './ics-ruang/index.js';
 import ui from './ics-ui/index.js';
 
-export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, ui];
+import plafon from './ics-plafon/index.js';
+import lantai from './ics-lantai/index.js';
+import pagar from './ics-pagar/index.js';
+import kanopi from './ics-kanopi/index.js';
+import partisi from './ics-partisi/index.js';
+import tv from './ics-tv/index.js';
+
+export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, ui];
 export const byId = (id) => MODULES.find((m) => m.id === id);

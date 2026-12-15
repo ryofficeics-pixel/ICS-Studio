@@ -11,6 +11,7 @@ export const MATERIALS = {
   reng: { label: 'Reng kayu', color: '#d0a76f', kind: 'linear', unit: 'm', code: 'RNG', price: { key: 'rengKayu', satuan: 'm' } },
   'kusen-kayu': { label: 'Kusen kayu', color: '#9a6b3c', kind: 'linear', unit: 'm', code: 'KSK', price: { key: 'kusenKayu', satuan: 'm' } },
   'kusen-alu': { label: 'Kusen aluminium', color: '#aab4be', kind: 'linear', unit: 'm', code: 'KSA', price: { key: 'kusenAluminium', satuan: 'm' } },
+  gypsum: { label: 'Gypsum board 9 mm', color: '#efece4', kind: 'sheet', unit: 'm2', code: 'GYP' },
   dinding: { label: 'Dinding bata plester', color: '#e8e2d8', kind: 'sheet', unit: 'm2', code: 'DND' },
   besi: { label: 'Besi hollow', color: '#5d6770', kind: 'linear', unit: 'm', code: 'BESI', price: { key: 'bajaProfilPerKg', satuan: 'kg', per: 0.4167, note: 'asumsi hollow 40x40x2 = 2,4 kg/m' } },
   bajaringan: { label: 'Baja ringan', color: '#8b97a3', kind: 'linear', unit: 'm', code: 'BJR', price: { key: 'bajaRinganPerM', satuan: 'm' } },

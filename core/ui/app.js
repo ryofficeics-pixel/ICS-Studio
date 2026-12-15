@@ -11,7 +11,7 @@ import { exportPDF } from '../export/pdf.js';
 import { viewSVG, sheetSVG, VIEWS, SHEETS } from '../elevation/elevation.js';
 import { History, store, library } from '../state/state.js';
 import { buildPanel, el } from './panel.js';
-import { toOBJ, toDXF } from '../export/cad.js';
+import { toOBJ, toDXF, toDXF2D } from '../export/cad.js';
 import { createViewport } from '../viewport/viewport.js';
 import { download, partsToGLB } from '../export/export.js';
 import { VERSION } from '../version.js';
@@ -92,6 +92,7 @@ export function mount(mod, root = document.body) {
     ['PDF (gambar + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, SHEETS[sheet].views)],
     ['SketchUp (OBJ, mm, Z-atas)', () => download(`${slug(mod.name)}.obj`, toOBJ(parts, mod.name), 'text/plain')],
     ['AutoCAD (DXF 3D, mm)', () => download(`${slug(mod.name)}.dxf`, toDXF(parts), 'application/dxf')],
+    ['AutoCAD (DXF 2D, garis tampak)', () => download(`${slug(mod.name)}-2d.dxf`, toDXF2D(parts, SHEETS[sheet].views, mod.name), 'application/dxf')],
     ['Simpan ke berkas (JSON)', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json')],
     ['Muat dari berkas (JSON)', () => fileIn.click()],
     ['Schedule (CSV)', () => download(`${slug(mod.name)}-schedule.csv`, toCSV(scheduleTable(sch)), 'text/csv;charset=utf-8')],

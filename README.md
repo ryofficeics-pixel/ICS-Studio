@@ -21,7 +21,7 @@ Per modul: panel properti dari skema, preset, Undo/Redo, Simpan di perangkat (na
 |---|---|
 | 3D | GLB (meter) |
 | SketchUp | OBJ (mm, sumbu Z ke atas; di dialog impor pilih satuan Milimeter) |
-| AutoCAD | DXF R12 3D (3DFACE per layer = grup bagian, mm) |
+| AutoCAD | DXF R12 3D (3DFACE per layer = grup bagian, mm); DXF 2D garis tampak (siluet bagian per layer, tampak sesuai pilihan, mm) |
 | 2D | SVG (lembar sesuai pilihan tampak) |
 | Cetak / PDF | cetak browser; PDF vektor + schedule (tampak sesuai pilihan) |
 | Schedule | CSV, XLSX |
@@ -62,7 +62,7 @@ Part: `{id,name,group,w,h,d,pos,rot,material,qty,shape?}`; mm; x kanan, y atas, 
 
 ## Keterbatasan
 - Overlap hanya dicek untuk kotak berotasi kelipatan 90°; part miring dan silinder hanya dicek batas.
-- OBJ/DXF: hanya geometri (tanpa warna/material; silinder = prisma 16 sisi); DXF belum berisi gambar 2D (garis tampak). Belum diuji impor di SketchUp/AutoCAD sungguhan.
+- OBJ/DXF: hanya geometri (tanpa warna/material; silinder = prisma 16 sisi); DXF 2D berupa siluet bagian (cembung, tanpa hidden-line), bukan garis tepi persis. Belum diuji impor di SketchUp/AutoCAD sungguhan.
 - Isometrik/aksonometri: urutan gambar per bagian (painter), bukan penghilangan garis tersembunyi; tanpa garis dimensi.
 - Nesting lembar: heuristik shelf, bukan optimal; hanya MDF/multipleks/HPL.
 - Pemetaan harga sebagian perkiraan (MDF/HPL ≈ triplek, hardware per 4 part = 1 set, penutup atap ≈ spandek). Cek kolom `note`.

@@ -1,5 +1,6 @@
 // Mesh export for SketchUp (OBJ) and AutoCAD (DXF 3DFACE). Pure functions, mm, Z-up (X=x, Y=-z, Z=y).
 import { eulerM } from '../geometry/parts.js';
+import { project, VIEWS } from '../elevation/elevation.js';
 
 const SEG = 16; // shortcut: cylinders are 16-sided prisms, raise SEG if a finer circle is needed
 const BOX_FACES = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]];
@@ -73,5 +74,35 @@ export function toDXF(parts) {
     }
   }
   L.push('0', 'ENDSEC', '0', 'EOF');
+  return L.join('\n') + '\n';
+}
+
+// DXF R12 2D linework: each chosen view becomes closed outlines (part silhouettes) on the part's group layer,
+// views laid side by side with a title (layer VIEW). Y is flipped so DXF is Y-up. mm.
+// shortcut: silhouettes are convex hulls with no hidden-line removal; fine for plans/elevations, upgrade for exact edges.
+export function toDXF2D(parts, views, title = '') {
+  const L = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '0', 'ENDSEC'];
+  const ents = [];
+  const layers = new Set(['VIEW']);
+  const num = (v) => String(Math.round(v * 1000) / 1000);
+  const line = (lay, a, b) => ents.push('0', 'LINE', '8', lay, '10', num(a[0]), '20', num(a[1]), '30', '0', '11', num(b[0]), '21', num(b[1]), '31', '0');
+  let ox = 0;
+  for (const v of views) {
+    const { items, box } = project(parts, v);
+    const dx = ox - box.x0, dy = box.y1;
+    for (const it of items) {
+      const lay = layerName(parts.find((q) => q.id === it.id)?.group);
+      layers.add(lay);
+      it.poly.forEach((q, i) => { const r = it.poly[(i + 1) % it.poly.length]; line(lay, [q[0] + dx, dy - q[1]], [r[0] + dx, dy - r[1]]); });
+    }
+    const h = Math.max(30, (box.y1 - box.y0) / 25);
+    ents.push('0', 'TEXT', '8', 'VIEW', '10', num(ox), '20', num(-h * 2), '30', '0', '40', num(h), '1', `${title} ${VIEWS[v]}`.trim());
+    ox += box.x1 - box.x0 + Math.max(300, (box.x1 - box.x0) * 0.15);
+  }
+  L.push('0', 'SECTION', '2', 'TABLES',
+    '0', 'TABLE', '2', 'LTYPE', '70', '1', '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0', '0', 'ENDTAB',
+    '0', 'TABLE', '2', 'LAYER', '70', String(layers.size));
+  [...layers].forEach((l, i) => L.push('0', 'LAYER', '2', l, '70', '0', '62', String((i % 6) + 1), '6', 'CONTINUOUS'));
+  L.push('0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', ...ents, '0', 'ENDSEC', '0', 'EOF');
   return L.join('\n') + '\n';
 }

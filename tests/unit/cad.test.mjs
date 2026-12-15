@@ -47,3 +47,14 @@ test('iso/axon projection: bounded, vertical edges stay vertical', () => {
   assert.ok(Math.abs(a.x1 - a.x0 - (100 + 300) * Math.SQRT1_2) < 1e-6);
   assert.ok(sheetSVG([box], 'T', SHEETS.iso.views).includes('data-view="iso"'));
 });
+
+test('DXF 2D: closed outlines per part, views side by side, Y-up', async () => {
+  const { toDXF2D } = await import('../../core/export/cad.js');
+  const d = toDXF2D([box], ['front', 'top'], 'T').split('\n');
+  assert.equal(d.filter((l) => l === 'LINE').length, 8); // quad silhouette in each view
+  assert.equal(d.filter((l) => l === 'TEXT').length, 2);
+  const f = toDXF2D([{ ...box, pos: [0, 100, 0] }], ['front']);
+  const y = [...f.matchAll(/LINE\n8\n\w+\n10\n\S+\n20\n(\S+)\n30\n0\n11\n\S+\n21\n(\S+)\n/g)].flatMap((m) => [+m[1], +m[2]]);
+  assert.equal(Math.min(...y), 0); // base at Y=0
+  assert.equal(Math.max(...y), 200); // Y-up
+});
