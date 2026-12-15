@@ -5,6 +5,7 @@ import wall from './ics-wall/index.js';
 import tidur from './ics-tidur/index.js';
 import duduk from './ics-duduk/index.js';
 import meja from './ics-meja/index.js';
+import vanity from './ics-vanity/index.js';
 
-export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja];
+export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity];
 export const byId = (id) => MODULES.find((m) => m.id === id);
