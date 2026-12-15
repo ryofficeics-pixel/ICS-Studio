@@ -14,3 +14,7 @@ Dikloning dangkal ke `research/` (tidak di-commit). Hanya survei tingkat tinggi 
 | SheetJS/sheetjs | Apache-2.0 | - | Dipakai (`xlsx` 0.18.5, hanya menulis berkas). |
 
 Keputusan: semua kode ICS Studio ditulis sendiri. Algoritma umum (convex hull, bin packing, rumus tangga) bersifat domain publik dan ditulis ulang dari definisi, bukan dari repo di atas.
+
+## Repo referensi tambahan dari pemilik
+- `ryofficeics-pixel/ics-estimator-suite` (milik pemilik): dibaca HANDOFF.md, utils/rab.js, data/hargaDefault.js untuk format baris RAB dan kunci harga; pola `window.ICS` diikuti.
+- `ryofficeics-pixel/Cad-everything-` (proyek orang lain): tidak dikloning dan tidak dibaca, demi clean-room. Tangkapan layar "Atur*" tidak ditiru (nama, ikon, tata letak).

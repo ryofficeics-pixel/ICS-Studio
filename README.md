@@ -1,0 +1,60 @@
+# ICS Studio
+
+Suite konfigurator parametrik arsitektur dan interior di browser (clean-room). Tiap modul: **parameter → generator → `parts[]` → 3D + elevasi 2D → schedule/cut list → ekspor**. Semua keluaran dihitung dari `parts[]` yang sama.
+
+17 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, UI. Peluncur: `dist/hub/index.html`.
+
+## Cara pakai
+```
+npm install
+npm run build    # dist/<modul>/index.html (satu berkas, offline) + dist/hub/index.html
+npm test         # unit test (node:test)
+npm run smoke    # Playwright headless atas dist via file:// (butuh Playwright)
+```
+Buka `dist/hub/index.html` langsung (`file://`). Tanpa CDN dan tanpa permintaan jaringan; Three.js, SheetJS, jsPDF di-bundel ke tiap berkas (~1,7 MB per modul).
+
+Per modul: panel properti dari skema, preset, Undo/Redo, Simpan/Muat desain (JSON), tab 3D (orbit, grid, dimensi, Fit, Reset, explode, layer, isolasi), Elevasi 2D (depan, samping, atas), Schedule (dimensi, qty, material, m², m³, estimasi lembar), menu Ekspor.
+
+## Ekspor
+| Menu | Berkas |
+|---|---|
+| 3D | GLB (meter) |
+| 2D | SVG tiga tampak |
+| Cetak / PDF | cetak browser; PDF vektor + schedule |
+| Schedule | CSV, XLSX |
+| RAB | JSON "ICS-RAB v2" |
+
+### ICS-RAB v2
+Baris mengikuti `utils/rab.js` Estimator Suite; `hargaKey` = kunci `data/hargaDefault.js`.
+```json
+{ "format": "ICS-RAB", "version": 2, "generator": {}, "project": "", "createdAt": "",
+  "params": {},
+  "rows": [ { "no": 1, "uraian": "", "satuan": "lembar", "volume": 4, "harga": 0, "jumlah": 0,
+              "tipe": "material", "note": null, "kode": "", "hargaKey": "triplek",
+              "material": "mdf", "jumlah_part": 14 } ],
+  "totalMaterial": 0, "totalUpah": 0, "total": 0 }
+```
+Material tanpa padanan: `hargaKey: null`, harga 0, `note` meminta isi manual. Pemetaan material → kunci harga: `core/schema/materials.js`. Harga bawaan: `core/schema/prices.js` (subset). Di halaman: `window.ICS.studio`.
+
+## Struktur
+```
+core/{schema,geometry,engine,viewport,elevation,schedule,export,state,ui}
+modules/ics-*/index.js   modules/_lib   modules/registry.js
+hub/index.html  build.mjs  tests/{unit,smoke.mjs}  docs/
+```
+Part: `{id,name,group,w,h,d,pos,rot,material,qty,shape?}`; mm; x kanan, y atas, z depan; `pos` = titik tengah; `rot` derajat XYZ.
+
+## Menambah modul
+1. `modules/ics-contoh/index.js` mengekspor `{id,name,code,phase,description,icon,schema,presets,generate(p),envelope(p)}`; opsional `info`, `defaultView`, `overlapOk`.
+2. Daftarkan di `modules/registry.js`.
+3. `npm test` otomatis menguji kontrak (skema, part valid, dalam envelope, tanpa overlap, schedule = part, RAB, deterministik, 40 varian acak). Lalu build + smoke.
+
+## Keterbatasan
+- Overlap hanya dicek untuk kotak berotasi kelipatan 90°; part miring dan silinder hanya dicek batas.
+- Nesting lembar: heuristik shelf, bukan optimal; hanya MDF/multipleks/HPL.
+- Pemetaan harga sebagian perkiraan (MDF/HPL ≈ triplek, hardware per 4 part = 1 set, penutup atap ≈ spandek). Cek kolom `note`.
+- ICS-Atap: pelana/limas kemiringan sama, tanpa dormer/talang. ICS-Kamar: tata letak tetap. ICS-Ruang: item dijepit di dalam ruang, tanpa penghindaran tabrakan otomatis.
+- `xlsx` 0.18.5 punya advisori npm (membaca berkas tak tepercaya); hanya dipakai untuk menulis.
+- Smoke test butuh Chromium dengan WebGL.
+
+Lisensi dan riset: `docs/RESEARCH.md`, `docs/DEPENDENCIES.md`. Hasil tes: `docs/TESTING.md`.

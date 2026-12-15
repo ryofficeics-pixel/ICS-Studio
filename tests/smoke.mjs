@@ -15,6 +15,20 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=sw
 let fail = 0;
 const ok = (c, msg) => { if (!c) { fail++; console.log(`  FAIL ${msg}`); } };
 
+// Hub: one card per module, every link resolves to a built file.
+if (!want.length) {
+  const page = await (await browser.newContext()).newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  await page.goto(pathToFileURL(join(root, 'dist', 'hub', 'index.html')).href);
+  console.log('Hub');
+  const hrefs = await page.$$eval('a.card', (as) => as.map((a) => a.getAttribute('href')));
+  ok(hrefs.length === MODULES.length, `hub cards ${hrefs.length} != ${MODULES.length}`);
+  ok(hrefs.every((h) => existsSync(join(root, 'dist', 'hub', h))), 'hub links resolve');
+  ok(errs.length === 0, `hub errors: ${errs}`);
+  await page.close();
+}
+
 for (const m of MODULES.filter((x) => !want.length || want.includes(x.id))) {
   const file = join(root, 'dist', m.id, 'index.html');
   if (!existsSync(file)) { fail++; console.log(`FAIL ${m.id}: dist missing`); continue; }
@@ -22,6 +36,8 @@ for (const m of MODULES.filter((x) => !want.length || want.includes(x.id))) {
   const errs = [];
   page.on('console', (c) => c.type() === 'error' && errs.push(c.text()));
   page.on('pageerror', (e) => errs.push(String(e)));
+  const net = [];
+  page.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
   await page.goto(pathToFileURL(file).href);
   console.log(`${m.name}`);
   if (m.kind === 'page') {
@@ -71,6 +87,7 @@ for (const m of MODULES.filter((x) => !want.length || want.includes(x.id))) {
   const glbOk = await page.evaluate(async () => { try { return await window.ICS.studio.glb(); } catch (e) { return String(e); } });
   ok(typeof glbOk === 'number' && glbOk > 100, `glb ${glbOk}`);
   ok(errs.length === 0, `console errors: ${errs.slice(0, 3).join(' | ')}`);
+  ok(net.length === 0, `network requests (must be offline): ${net.slice(0, 3)}`);
   await page.close();
 }
 await browser.close();

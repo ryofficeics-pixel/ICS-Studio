@@ -8,7 +8,7 @@
 - [x] F3 ICS-Tidur, ICS-Duduk, ICS-Meja, ICS-Vanity, ICS-Dapur, ICS-Island, ICS-Tub
 - [x] F4 ICS-Atap, ICS-Naik
 - [x] F5 ICS-Gorden, ICS-Pendant, ICS-Kamar, ICS-Ruang, ICS-UI
-- [ ] F6 Hub, integrasi RAB, README, polish, QA akhir
+- [x] F6 Hub, integrasi RAB, README, polish, QA akhir (README, nesting, laporan riset, dependensi, tes)
 
 ## Modul
 | Modul | Status |

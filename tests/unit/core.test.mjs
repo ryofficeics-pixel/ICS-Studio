@@ -135,3 +135,19 @@ test('member: end-face centres land on a and b for any direction', () => {
     for (let i = 0; i < 3; i++) { assert.ok(Math.abs(mn[i] - (Math.min(a[i], b[i]) - 2)) < 3 && Math.abs(mx[i] - (Math.max(a[i], b[i]) + 2)) < 3, `axis ${i}`); }
   }
 });
+
+import { nestSheets } from '../../core/schedule/nesting.js';
+test('nesting: pieces fit sheets, utilisation <= 1, oversize flagged, non-board ignored', () => {
+  const b = new Builder();
+  for (let i = 0; i < 6; i++) b.box('P', 'g', 'mdf', [0, 800], [0, 18], [0, 600]);
+  b.box('Besar', 'g', 'mdf', [0, 3000], [0, 18], [0, 600]);
+  b.box('K', 'g', 'kayu', [0, 800], [0, 18], [0, 600]);
+  const r = nestSheets(b.parts);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].pieces, 6); assert.equal(r[0].oversize, 1);
+  // 6 pieces of 803x603: 3 per row along 2440, 2 rows across 1220 -> exactly 1 sheet
+  assert.equal(r[0].sheets, 1);
+  assert.ok(r[0].utilization > 0.3 && r[0].utilization <= 1);
+  for (let i = 0; i < 6; i++) b.box('P', 'g', 'mdf', [0, 800], [0, 18], [0, 600]);
+  assert.equal(nestSheets(b.parts)[0].sheets, 2);
+});

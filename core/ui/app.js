@@ -2,6 +2,8 @@
 import { defaults, sanitize } from '../schema/params.js';
 import { evaluate } from '../engine/index.js';
 import { bounds } from '../geometry/parts.js';
+import { nestSheets } from '../schedule/nesting.js';
+import { mat } from '../schema/materials.js';
 import { scheduleTable, toCSV } from '../schedule/schedule.js';
 import { rabExport } from '../export/rab.js';
 import * as XLSX from 'xlsx';
@@ -125,6 +127,12 @@ export function mount(mod, root = document.body) {
     return `<table class="tbl"><thead><tr>${t[0].map((h, i) => `<th${num(i)}>${h}</th>`).join('')}</tr></thead><tbody>${t.slice(1, -1).map((r) => `<tr>${r.map((c, i) => `<td${num(i)}>${typeof c === 'number' && i >= 8 ? fmtN(c, i === 8 ? 3 : 4) : String(c).replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${t[t.length - 1].map((c, i) => `<td${num(i)}>${typeof c === 'number' && i >= 8 ? fmtN(c, i === 8 ? 3 : 4) : c}</td>`).join('')}</tr></tfoot></table>`;
   }
 
+  function nestHTML() {
+    const rows = nestSheets(parts);
+    if (!rows.length) return '';
+    return `<h3>Perkiraan kebutuhan lembar (1220 × 2440 mm, kerf 3 mm)</h3><table class="tbl"><thead><tr><th>Material</th><th class="n">Tebal</th><th class="n">Potongan</th><th class="n">Lembar</th><th class="n">Pemakaian</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${mat(r.material).label}</td><td class="n">${r.thickness} mm</td><td class="n">${r.pieces}${r.oversize ? ` (+${r.oversize} melebihi lembar)` : ''}</td><td class="n">${r.sheets}</td><td class="n">${fmtN(r.utilization * 100, 0)}%</td></tr>`).join('')}</tbody></table>`;
+  }
+
   function statusLine(sel) {
     const b = bounds(parts);
     const [w, h, d] = b.size.map(Math.round);
@@ -151,7 +159,7 @@ export function mount(mod, root = document.body) {
     }
     drawElev();
     if (mod.info) infoHost.replaceChildren(el('h3', {}, 'Ringkasan'), ...mod.info(params).map((i) => el('div', { class: `inf ${i.ok === undefined ? '' : i.ok ? 'ok' : 'bad'}` }, el('span', {}, i.label), el('strong', {}, i.value, i.ok === undefined ? '' : i.ok ? ' ✓' : ' ⚠'))));
-    schedHost.innerHTML = tableHTML();
+    schedHost.innerHTML = tableHTML() + nestHTML();
     statusLine(vp.selected());
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(recompute); }
