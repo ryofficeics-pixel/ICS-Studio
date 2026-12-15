@@ -23,7 +23,7 @@ function generate(p) {
 }
 
 export default {
-  id: 'ics-lantai', name: 'ICS-Lantai', code: 'LTI', phase: 'F7', description: 'Tata ubin lantai: pola, nat, ubin utuh dan potong, kebutuhan dus.',
+  id: 'ics-lantai', layer: 'A-FLOOR', name: 'ICS-Lantai', code: 'LTI', phase: 'F7', description: 'Tata ubin lantai: pola, nat, ubin utuh dan potong, kebutuhan dus.',
   icon: '<path d="M3 3h18v18H3zM3 12h18M12 3v18M7.5 12v9M16.5 3v9"/>',
   schema,
   presets: [

@@ -7,11 +7,11 @@ import { mat } from '../schema/materials.js';
 import { scheduleTable, toCSV } from '../schedule/schedule.js';
 import { rabExport } from '../export/rab.js';
 import * as XLSX from 'xlsx';
-import { exportPDF } from '../export/pdf.js';
+import { exportPDF, TB_FIELDS, TB_DEFAULT } from '../export/pdf.js';
 import { viewSVG, sheetSVG, VIEWS, SHEETS } from '../elevation/elevation.js';
 import { History, store, library } from '../state/state.js';
 import { buildPanel, el } from './panel.js';
-import { toOBJ, toDXF, toDXF2D } from '../export/cad.js';
+import { toOBJ, toDXF, toDXF2D, toDAE } from '../export/cad.js';
 import { createViewport } from '../viewport/viewport.js';
 import { download, partsToGLB } from '../export/export.js';
 import { VERSION } from '../version.js';
@@ -85,14 +85,17 @@ export function mount(mod, root = document.body) {
     if (library.save(mod.id, n, params)) { toast(`Tersimpan di perangkat: ${n.trim()}`); refreshLib(); libSel.value = n.trim().slice(0, 60); delB.disabled = false; }
     else toast('Gagal menyimpan (nama kosong atau penyimpanan browser penuh/diblokir). Pakai "Simpan ke berkas".', true);
   };
+  const tbData = { ...TB_DEFAULT, ...(store.get('ics.titleblock') || {}) };
+  const tbBox = el('details', { class: 'sheetopt tb' }, el('summary', {}, 'Kop gambar (PDF)'), TB_FIELDS.map(([k, l]) => el('label', {}, l, el('input', { type: 'text', value: tbData[k], maxlength: 60, oninput: (e) => { tbData[k] = e.target.value; store.set('ics.titleblock', tbData); } }))));
   const exp = [
     ['Model 3D (GLB)', async () => download(`${slug(mod.name)}.glb`, await partsToGLB(parts), 'model/gltf-binary')],
     ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name, SHEETS[sheet].views), 'image/svg+xml')],
     ['Cetak', () => { printHost.innerHTML = `<h2>${mod.name} v${VERSION}</h2>${sheetSVG(parts, mod.name, SHEETS[sheet].views)}${tableHTML()}`; window.print(); }],
-    ['PDF (gambar + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, SHEETS[sheet].views)],
-    ['SketchUp (OBJ, mm, Z-atas)', () => download(`${slug(mod.name)}.obj`, toOBJ(parts, mod.name), 'text/plain')],
-    ['AutoCAD (DXF 3D, mm)', () => download(`${slug(mod.name)}.dxf`, toDXF(parts), 'application/dxf')],
-    ['AutoCAD (DXF 2D, garis tampak)', () => download(`${slug(mod.name)}-2d.dxf`, toDXF2D(parts, SHEETS[sheet].views, mod.name), 'application/dxf')],
+    ['PDF A3 (gambar berskala + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, SHEETS[sheet].views, tbData)],
+    ['SketchUp (DAE, berwarna)', () => download(`${slug(mod.name)}.dae`, toDAE(parts, mod.name), 'model/vnd.collada+xml')],
+    ['SketchUp (OBJ, tanpa warna)', () => download(`${slug(mod.name)}.obj`, toOBJ(parts, mod.name), 'text/plain')],
+    ['AutoCAD (DXF 3D, mm)', () => download(`${slug(mod.name)}.dxf`, toDXF(parts, mod.layer), 'application/dxf')],
+    ['AutoCAD (DXF 2D, garis tampak)', () => download(`${slug(mod.name)}-2d.dxf`, toDXF2D(parts, SHEETS[sheet].views, mod.name, mod.layer), 'application/dxf')],
     ['Simpan ke berkas (JSON)', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json')],
     ['Muat dari berkas (JSON)', () => fileIn.click()],
     ['Schedule (CSV)', () => download(`${slug(mod.name)}-schedule.csv`, toCSV(scheduleTable(sch)), 'text/csv;charset=utf-8')],
@@ -101,7 +104,7 @@ export function mount(mod, root = document.body) {
   ];
   const sheetSel = el('select', { 'aria-label': 'Tampak untuk SVG, Cetak, PDF', onchange: () => { sheet = sheetSel.value; } }, Object.entries(SHEETS).map(([k, v]) => el('option', { value: k }, v.label)));
   const menu = el('div', { class: 'menu' }, btn('Ekspor ▾', (e) => { e.stopPropagation(); menu.classList.toggle('open'); }, 'pri'),
-    el('div', { class: 'pop', onclick: (e) => e.stopPropagation() }, el('label', { class: 'sheetopt' }, 'Tampak SVG / Cetak / PDF', sheetSel), exp.map(([t, fn]) => btn(t, async () => { menu.classList.remove('open'); try { await fn(); } catch (err) { toast(`Ekspor gagal: ${err.message}`, true); } }))));
+    el('div', { class: 'pop', onclick: (e) => e.stopPropagation() }, el('label', { class: 'sheetopt' }, 'Tampak SVG / Cetak / PDF / DXF 2D', sheetSel), tbBox, exp.map(([t, fn]) => btn(t, async () => { menu.classList.remove('open'); try { await fn(); } catch (err) { toast(`Ekspor gagal: ${err.message}`, true); } }))));
   document.addEventListener('click', () => menu.classList.remove('open'));
 
   const header = el('header', {},

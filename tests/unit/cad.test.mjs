@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toMesh, toOBJ, toDXF } from '../../core/export/cad.js';
+import { toMesh, toOBJ, toDXF, toDAE } from '../../core/export/cad.js';
 import { project, sheetSVG, SHEETS } from '../../core/elevation/elevation.js';
 import { MODULES } from '../../modules/registry.js';
 import { evaluate } from '../../core/engine/index.js';
@@ -48,13 +48,29 @@ test('iso/axon projection: bounded, vertical edges stay vertical', () => {
   assert.ok(sheetSVG([box], 'T', SHEETS.iso.views).includes('data-view="iso"'));
 });
 
-test('DXF 2D: closed outlines per part, views side by side, Y-up', async () => {
+test('DXF 2D: silhouettes on module layers, dimensions on A-DIMS, Y-up, standard scale text', async () => {
   const { toDXF2D } = await import('../../core/export/cad.js');
-  const d = toDXF2D([box], ['front', 'top'], 'T').split('\n');
-  assert.equal(d.filter((l) => l === 'LINE').length, 8); // quad silhouette in each view
-  assert.equal(d.filter((l) => l === 'TEXT').length, 2);
-  const f = toDXF2D([{ ...box, pos: [0, 100, 0] }], ['front']);
-  const y = [...f.matchAll(/LINE\n8\n\w+\n10\n\S+\n20\n(\S+)\n30\n0\n11\n\S+\n21\n(\S+)\n/g)].flatMap((m) => [+m[1], +m[2]]);
-  assert.equal(Math.min(...y), 0); // base at Y=0
-  assert.equal(Math.max(...y), 200); // Y-up
+  const d = toDXF2D([box], ['front', 'top'], 'T', 'A-FURN');
+  const ents = [...d.matchAll(/0\nLINE\n8\n(\S+)\n10\n(\S+)\n20\n(\S+)\n30\n0\n11\n(\S+)\n21\n(\S+)\n/g)];
+  assert.equal(ents.filter((m) => m[1] === 'A-FURN-RAK').length, 8); // quad silhouette per view
+  assert.equal(ents.filter((m) => m[1] === 'A-DIMS').length, 12); // 2 dims x 3 lines x 2 views
+  assert.equal((d.match(/0\nTEXT\n8\nA-TEXT/g) || []).length, 2);
+  assert.ok(d.includes('\n1\nT Depan  1:5\n') || /1:\d+/.test(d));
+  const y = ents.filter((m) => m[1] === 'A-FURN-RAK').flatMap((m) => [+m[3], +m[5]]);
+  assert.equal(Math.min(...y), 0); assert.equal(Math.max(...y), 300); // front 200 tall, top view 300 deep
+});
+test('DXF 3D uses ISO-style layers (prefix-GROUP)', () => {
+  assert.ok(toDXF([box], 'S-FOUND').includes('\nS-FOUND-RAK\n'));
+  assert.ok(toDXF([box]).includes('\nA-FURN-RAK\n'));
+});
+test('DAE: well-formed counts, one geometry per material, Z-up metres', () => {
+  const x = toDAE([box, cyl, { ...box, id: 'k', material: 'kaca' }]);
+  assert.ok(x.includes('<up_axis>Z_UP</up_axis>') && x.includes('meter="1"'));
+  assert.equal((x.match(/<geometry /g) || []).length, 2); // mdf (box+cyl) and kaca
+  for (const m of x.matchAll(/<float_array id="(\S+)" count="(\d+)">([^<]*)</g)) assert.equal(m[3].trim().split(' ').length, +m[2]);
+  for (const m of x.matchAll(/<polylist[^>]*count="(\d+)">.*?<vcount>([^<]*)<\/vcount><p>([^<]*)<\/p>/g)) {
+    const vc = m[2].split(' ').map(Number);
+    assert.equal(vc.length, +m[1]); assert.equal(vc.reduce((a, b) => a + b, 0), m[3].split(' ').length);
+  }
+  assert.ok(x.includes('0.35</float>')); // glass alpha
 });

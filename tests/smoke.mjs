@@ -85,12 +85,13 @@ for (const m of MODULES.filter((x) => !want.length || want.includes(x.id))) {
   const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith('.library')).length);
   ok(stored === 1, 'library key in localStorage');
   // exports
-  const dl = async (label) => { const [d] = await Promise.all([page.waitForEvent('download'), (async () => { await page.getByRole('button', { name: 'Ekspor' }).click(); await page.locator('.menu .pop button', { hasText: label }).click(); })()]); const p = await d.path(); return { name: d.suggestedFilename(), buf: readFileSync(p) }; };
+  const dl = async (label) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }).catch(async (e) => { throw new Error(`${label}: no download; page says: ${await page.evaluate(() => document.body.innerText.match(/gagal[^\\n]*/i)?.[0])}`); }), (async () => { await page.getByRole('button', { name: 'Ekspor' }).click(); await page.locator('.menu .pop button', { hasText: label }).click(); })()]); const p = await d.path(); await page.waitForTimeout(800); /* Chromium throttles rapid automatic downloads */ return { name: d.suggestedFilename(), buf: readFileSync(p) }; };
   const csv = await dl('Schedule (CSV)'); ok(csv.buf.toString().includes('TOTAL'), 'csv');
   const xl = await dl('Schedule (XLSX)'); ok(xl.buf[0] === 0x50 && xl.buf[1] === 0x4b, 'xlsx zip');
   const svg = await dl('Gambar 2D (SVG)'); ok(svg.buf.toString().includes('<svg'), 'svg');
   const rab = await dl('RAB-export'); const rj = JSON.parse(rab.buf.toString()); ok(rj.format === 'ICS-RAB' && rj.rows.length > 0, 'rab json');
-  const obj = await dl('SketchUp'); ok(obj.name.endsWith('.obj') && /\nf \d+/.test(obj.buf.toString()), 'obj');
+  const dae = await dl('SketchUp (DAE'); ok(dae.name.endsWith('.dae') && dae.buf.toString().includes('<COLLADA') && dae.buf.toString().includes('Z_UP'), 'dae');
+  const obj = await dl('SketchUp (OBJ'); ok(obj.name.endsWith('.obj') && /\nf \d+/.test(obj.buf.toString()), 'obj');
   const dxf = await dl('AutoCAD (DXF 3D'); ok(dxf.buf.toString().includes('3DFACE') && dxf.buf.toString().trimEnd().endsWith('EOF'), 'dxf');
   const dxf2 = await dl('DXF 2D'); ok(dxf2.name.endsWith('-2d.dxf') && dxf2.buf.toString().includes('\nLINE\n') && dxf2.buf.toString().trimEnd().endsWith('EOF'), 'dxf 2d');
   await page.getByRole('button', { name: 'Ekspor' }).click(); await page.selectOption('.menu .pop select', 'iso'); await page.mouse.click(5, 400);

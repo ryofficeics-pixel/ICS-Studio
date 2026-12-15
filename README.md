@@ -2,7 +2,7 @@
 
 Suite konfigurator parametrik arsitektur dan interior di browser (clean-room). Tiap modul: **parameter → generator → `parts[]` → 3D + elevasi 2D → schedule/cut list → ekspor**. Semua keluaran dihitung dari `parts[]` yang sama.
 
-23 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, UI. Peluncur: `dist/hub/index.html`.
+28 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, Pondasi, Portal, Kuda, Parkir, Talang, UI. Peluncur: `dist/hub/index.html`.
 
 ## Cara pakai
 ```
@@ -20,10 +20,10 @@ Per modul: panel properti dari skema, preset, Undo/Redo, Simpan di perangkat (na
 | Menu | Berkas |
 |---|---|
 | 3D | GLB (meter) |
-| SketchUp | OBJ (mm, sumbu Z ke atas; di dialog impor pilih satuan Milimeter) |
-| AutoCAD | DXF R12 3D (3DFACE per layer = grup bagian, mm); DXF 2D garis tampak (siluet bagian per layer, tampak sesuai pilihan, mm) |
+| SketchUp | DAE berwarna (meter, Z ke atas; disarankan) dan OBJ tanpa warna (mm, di dialog impor pilih Milimeter) |
+| AutoCAD | DXF R12 3D (3DFACE) dan DXF 2D garis tampak (model 1:1, mm, dimensi total di layer A-DIMS, judul di A-TEXT). Layer bergaya ISO 13567: `<awalan modul>-<GRUP>`, mis. `A-DOOR-DAUN`, `S-FOUND-BETON` |
 | 2D | SVG (lembar sesuai pilihan tampak) |
-| Cetak / PDF | cetak browser; PDF vektor + schedule (tampak sesuai pilihan) |
+| Cetak / PDF | cetak browser; PDF A3 vektor: bingkai ISO 5457, satu skala standar (1:1…1:1000) untuk semua tampak, dimensi total, kop gambar, lalu schedule. Kop gambar (proyek, lokasi, klien, digambar/diperiksa/disetujui, revisi, status) diisi di menu Ekspor dan disimpan di browser |
 | Schedule | CSV, XLSX |
 | RAB | JSON "ICS-RAB v2" |
 
@@ -46,6 +46,9 @@ Material tanpa padanan: `hargaKey: null`, harga 0, `note` meminta isi manual. Pe
 - "Simpan di perangkat": desain bernama, daftar per modul, dibuka lewat "Buka dari perangkat…", dihapus lewat "Hapus".
 - Data hanya ada di browser dan alamat situs (origin) yang sama; pengguna lain tidak melihatnya. Hapus data situs atau ganti browser/alamat = data hilang. Untuk cadangan atau pindah perangkat, pakai "Simpan ke berkas".
 - Batas browser sekitar 5 MB per situs.
+
+## Referensi standar
+Tata gambar mengacu ide dari standar kantor (ICS-ENG-CAD-STD-001 Rev00) di repo Cad-everything-: margin A3, kop gambar, skala preferensi, nama layer, teks cetak ≥ 1,8 mm. Kolom "Disetujui" dan "Diperiksa" kosong kecuali diisi pengguna; status bawaan DRAFT. Gambar dari konfigurator bukan gambar kerja yang disetujui.
 
 ## Struktur
 ```

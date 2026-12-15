@@ -77,3 +77,4 @@ table.tbl{border-collapse:collapse;width:100%;background:var(--surf)}
 .info:empty{display:none}
 .sheetopt{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);padding:4px 6px 8px;border-bottom:1px solid var(--line)}
 .app>header select[aria-label^=Desain]{max-width:170px}
+.tb summary{cursor:pointer}.tb label{display:flex;flex-direction:column;gap:2px;margin-top:6px}.tb input{min-height:28px;padding:3px 6px;border:1px solid var(--line);border-radius:6px}.menu .pop{max-height:calc(100vh - 60px);overflow:auto}

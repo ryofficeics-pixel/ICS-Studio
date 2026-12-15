@@ -40,7 +40,7 @@ function generate(p) {
 }
 
 export default {
-  id: 'ics-plafon', name: 'ICS-Plafon', code: 'PLF', phase: 'F7', description: 'Plafon gypsum datar atau drop ceiling dengan rangka hollow dan LED.',
+  id: 'ics-plafon', layer: 'A-CEIL', name: 'ICS-Plafon', code: 'PLF', phase: 'F7', description: 'Plafon gypsum datar atau drop ceiling dengan rangka hollow dan LED.',
   icon: '<path d="M3 5h18M3 5v4h18V5M6 9v3M12 9v3M18 9v3M4 15h16M4 19h16"/>',
   schema,
   presets: [

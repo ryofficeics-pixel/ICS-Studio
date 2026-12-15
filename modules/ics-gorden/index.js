@@ -22,7 +22,7 @@ function fold(b, p, x0, x1) {
 }
 
 export default {
-  id: 'ics-gorden', name: 'ICS-Gorden', code: 'GRD', phase: 'F5', description: 'Gorden berlipat, kerai gulung, venetian, dengan rel.',
+  id: 'ics-gorden', layer: 'A-FURN', name: 'ICS-Gorden', code: 'GRD', phase: 'F5', description: 'Gorden berlipat, kerai gulung, venetian, dengan rel.',
   icon: '<path d="M3 4h18M5 4v16M19 4v16M5 8c3 2 3 6 0 8M19 8c-3 2-3 6 0 8M9 4v16M15 4v16"/>',
   schema,
   presets: [

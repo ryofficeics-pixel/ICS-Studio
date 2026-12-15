@@ -34,7 +34,7 @@ function flight(b, p, n, r, last) {
 }
 
 export default {
-  id: 'ics-naik', name: 'ICS-Naik', code: 'NAK', phase: 'F4', description: 'Tangga: riser/going, bordes, rumus kenyamanan, railing.',
+  id: 'ics-naik', layer: 'A-STAIR', name: 'ICS-Naik', code: 'NAK', phase: 'F4', description: 'Tangga: riser/going, bordes, rumus kenyamanan, railing.',
   icon: '<path d="M3 20h5v-4h4v-4h4V8h5M3 20v1M21 8V4"/>',
   schema,
   presets: [

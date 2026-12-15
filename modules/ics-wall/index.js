@@ -11,7 +11,7 @@ const schema = { groups: [
 ] };
 
 export default {
-  id: 'ics-wall', name: 'ICS-Wall', code: 'WAL', phase: 'F2', description: 'Panel dinding: modul, alur, spasi.',
+  id: 'ics-wall', layer: 'A-WALL', name: 'ICS-Wall', code: 'WAL', phase: 'F2', description: 'Panel dinding: modul, alur, spasi.',
   icon: '<rect x="3" y="4" width="18" height="16"/><path d="M7 4v16M11 4v16M15 4v16M19 4v16"/>',
   schema,
   presets: [

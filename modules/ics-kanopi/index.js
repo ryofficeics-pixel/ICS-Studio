@@ -29,7 +29,7 @@ function generate(p) {
 }
 
 export default {
-  id: 'ics-kanopi', name: 'ICS-Kanopi', code: 'KNP', phase: 'F7', description: 'Kanopi dan carport: tiang besi, kuda-kuda miring, gording, penutup.',
+  id: 'ics-kanopi', layer: 'S-STEEL', name: 'ICS-Kanopi', code: 'KNP', phase: 'F7', description: 'Kanopi dan carport: tiang besi, kuda-kuda miring, gording, penutup.',
   icon: '<path d="M2 9l10-5 10 5M4 9v11M20 9v11M2 13h20"/>',
   schema,
   presets: [

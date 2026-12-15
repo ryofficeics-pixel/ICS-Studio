@@ -17,4 +17,7 @@ Keputusan: semua kode ICS Studio ditulis sendiri. Algoritma umum (convex hull, b
 
 ## Repo referensi tambahan dari pemilik
 - `ryofficeics-pixel/ics-estimator-suite` (milik pemilik): dibaca HANDOFF.md, utils/rab.js, data/hargaDefault.js untuk format baris RAB dan kunci harga; pola `window.ICS` diikuti.
-- `ryofficeics-pixel/Cad-everything-` (proyek orang lain): tidak dikloning dan tidak dibaca, demi clean-room. Tangkapan layar "Atur*" tidak ditiru (nama, ikon, tata letak).
+- `ryofficeics-pixel/Cad-everything-` (repo milik pemilik, dibaca atas permintaan pemilik 2026-12-15): generator gambar CAD konstruksi (Python, ezdxf) + standar `ICS-ENG-CAD-STD-001`. Tangkapan layar "Atur*" sebelumnya tetap tidak ditiru.
+  - Dipakai sebagai gagasan (tanpa menyalin kode, tanpa data klien/proyek): nama layer ISO 13567 (`A-WALL`, `S-FOUND`, `A-DIMS`, `A-TEXT`), PDF A3 dengan margin 20/10 mm, kop gambar ISO 7200, skala preferensi, teks cetak ≥ 1,8 mm, ekspor COLLADA berwarna untuk SketchUp, dimensi di model 1:1, kolom persetujuan tidak boleh dipalsukan.
+  - Memicu modul baru (domain konstruksi PKS: footplat/sloof, portal beton, kuda-kuda baja, parkir, talang): ICS-Pondasi, Portal, Kuda, Parkir, Talang.
+  - Tidak diambil: mesin QA `icsqa`, data spesifik proyek, logo, dimensi tulangan. Ukuran dan tulangan di ICS Studio adalah parameter konfigurasi, bukan hasil hitung struktur.

@@ -21,7 +21,7 @@ function generate(p) {
 }
 
 export default {
-  id: 'ics-partisi', name: 'ICS-Partisi', code: 'PRT', phase: 'F7', description: 'Partisi bilah kayu atau kisi: rangka, bilah tegak/horizontal, celah.',
+  id: 'ics-partisi', layer: 'A-PART', name: 'ICS-Partisi', code: 'PRT', phase: 'F7', description: 'Partisi bilah kayu atau kisi: rangka, bilah tegak/horizontal, celah.',
   icon: '<path d="M4 3h16v18H4zM8 3v18M12 3v18M16 3v18"/>',
   schema,
   presets: [

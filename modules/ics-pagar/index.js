@@ -43,7 +43,7 @@ function generate(p) {
 }
 
 export default {
-  id: 'ics-pagar', name: 'ICS-Pagar', code: 'PGR', phase: 'F7', description: 'Pagar tembok dan besi dengan gerbang geser/ayun: tiang, rel, isian.',
+  id: 'ics-pagar', layer: 'C-FENC', name: 'ICS-Pagar', code: 'PGR', phase: 'F7', description: 'Pagar tembok dan besi dengan gerbang geser/ayun: tiang, rel, isian.',
   icon: '<path d="M3 20V8l3-3 3 3v12M9 20V8l3-3 3 3v12M15 20V8l3-3 3 3v12M3 14h18"/>',
   schema,
   presets: [

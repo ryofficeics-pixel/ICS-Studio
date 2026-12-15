@@ -22,7 +22,7 @@ function geo(p) {
 const mats = (p) => (p.mat === 'baja' ? { chord: 'bajaringan', usuk: 'bajaringan', reng: 'bajaringan' } : { chord: 'rangka', usuk: 'usuk', reng: 'reng' });
 
 export default {
-  id: 'ics-atap', name: 'ICS-Atap', code: 'ATP', phase: 'F4', description: 'Rangka atap pelana/limas: kuda-kuda, usuk, reng, penutup.',
+  id: 'ics-atap', layer: 'A-ROOF', name: 'ICS-Atap', code: 'ATP', phase: 'F4', description: 'Rangka atap pelana/limas: kuda-kuda, usuk, reng, penutup.',
   icon: '<path d="M2 12l10-8 10 8M5 10v10h14V10M12 4v6M8 12l4 3 4-3"/>',
   schema,
   presets: [

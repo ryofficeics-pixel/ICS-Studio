@@ -24,5 +24,11 @@ import kanopi from './ics-kanopi/index.js';
 import partisi from './ics-partisi/index.js';
 import tv from './ics-tv/index.js';
 
-export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, ui];
+import pondasi from './ics-pondasi/index.js';
+import portal from './ics-portal/index.js';
+import kuda from './ics-kuda/index.js';
+import parkir from './ics-parkir/index.js';
+import talang from './ics-talang/index.js';
+
+export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, ui];
 export const byId = (id) => MODULES.find((m) => m.id === id);
