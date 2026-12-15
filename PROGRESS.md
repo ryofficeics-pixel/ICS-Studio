@@ -4,7 +4,7 @@
 - [x] F0 Inspeksi repo (kosong), riset referensi (`docs/RESEARCH.md`)
 - [x] F1 Core
 - [x] F1 ICS-Simpan
-- [ ] F2 ICS-Bukaan, ICS-Wall
+- [x] F2 ICS-Bukaan, ICS-Wall
 - [ ] F3 ICS-Tidur, ICS-Duduk, ICS-Meja, ICS-Vanity, ICS-Dapur, ICS-Island, ICS-Tub
 - [ ] F4 ICS-Atap, ICS-Naik
 - [ ] F5 ICS-Gorden, ICS-Pendant, ICS-Kamar, ICS-Ruang, ICS-UI
@@ -14,3 +14,5 @@
 | Modul | Status |
 |---|---|
 | ICS-Simpan | selesai, tes unit + smoke lulus |
+| ICS-Bukaan | selesai, tes unit + smoke lulus |
+| ICS-Wall | selesai, tes unit + smoke lulus |

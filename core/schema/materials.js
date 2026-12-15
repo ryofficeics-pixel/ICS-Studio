@@ -9,6 +9,9 @@ export const MATERIALS = {
   rangka: { label: 'Rangka kayu (kaso)', color: '#c49a62', kind: 'linear', unit: 'm', code: 'RGK', price: { key: 'kasoKonstruksi', satuan: 'm' } },
   usuk: { label: 'Usuk 4/6', color: '#b98a54', kind: 'linear', unit: 'm', code: 'USK', price: { key: 'usuk', satuan: 'm' } },
   reng: { label: 'Reng kayu', color: '#d0a76f', kind: 'linear', unit: 'm', code: 'RNG', price: { key: 'rengKayu', satuan: 'm' } },
+  'kusen-kayu': { label: 'Kusen kayu', color: '#9a6b3c', kind: 'linear', unit: 'm', code: 'KSK', price: { key: 'kusenKayu', satuan: 'm' } },
+  'kusen-alu': { label: 'Kusen aluminium', color: '#aab4be', kind: 'linear', unit: 'm', code: 'KSA', price: { key: 'kusenAluminium', satuan: 'm' } },
+  dinding: { label: 'Dinding bata plester', color: '#e8e2d8', kind: 'sheet', unit: 'm2', code: 'DND' },
   besi: { label: 'Besi hollow', color: '#5d6770', kind: 'linear', unit: 'm', code: 'BESI', price: { key: 'bajaProfilPerKg', satuan: 'kg', per: 0.4167, note: 'asumsi hollow 40x40x2 = 2,4 kg/m' } },
   bajaringan: { label: 'Baja ringan', color: '#8b97a3', kind: 'linear', unit: 'm', code: 'BJR', price: { key: 'bajaRinganPerM', satuan: 'm' } },
   logam: { label: 'Stainless / logam', color: '#b8c0c8', kind: 'linear', unit: 'm', code: 'LGM' },
@@ -19,7 +22,7 @@ export const MATERIALS = {
   batu: { label: 'Batu / solid surface', color: '#cfcac2', kind: 'solid', unit: 'm3', code: 'BATU' },
   genteng: { label: 'Penutup atap', color: '#b4543a', kind: 'sheet', unit: 'm2', code: 'GTG', price: { key: 'spandek', satuan: 'm²', note: 'penutup atap dihargai spandek (perkiraan)' } },
   lantai: { label: 'Lantai / alas', color: '#e5ddd0', kind: 'sheet', unit: 'm2', code: 'LTI', price: { key: 'keramik', satuan: 'dus', per: 1.44 } },
-  hardware: { label: 'Hardware', color: '#2f3a44', kind: 'piece', unit: 'unit', code: 'HW', price: { key: 'aksesorisKusen', satuan: 'set', note: 'hardware dihargai per set aksesoris (perkiraan)' } },
+  hardware: { label: 'Hardware', color: '#2f3a44', kind: 'piece', unit: 'unit', code: 'HW', price: { key: 'aksesorisKusen', satuan: 'set', per: 4, note: 'hardware: 4 bagian dihitung 1 set aksesoris (perkiraan)' } },
   lampu: { label: 'Lampu / bohlam', color: '#ffe9a8', kind: 'piece', unit: 'unit', code: 'LMP', price: { key: 'lampu', satuan: 'unit' } },
   default: { label: 'Lainnya', color: '#bbbbbb', kind: 'solid', unit: 'm3', code: 'LAIN' },
 };
