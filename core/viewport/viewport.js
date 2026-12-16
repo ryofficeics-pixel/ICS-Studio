@@ -28,7 +28,7 @@ export function buildObject(parts, { edges = true } = {}) {
   return root;
 }
 
-const stub = () => ({ stub: true, setParts() {}, fit() {}, reset() {}, setExplode() {}, setDims() {}, setGrid() {}, setLayer() {}, isolate() {}, onSelect() {}, stats: () => ({ total: 0, visible: 0 }), resize() {}, clearSelection() {}, selected: () => null });
+const stub = () => ({ stub: true, setParts() {}, fit() {}, reset() {}, setExplode() {}, setTool() {}, setDims() {}, setGrid() {}, setLayer() {}, isolate() {}, onSelect() {}, stats: () => ({ total: 0, visible: 0 }), resize() {}, clearSelection() {}, selected: () => null });
 
 export function createViewport(host, dir3d) {
   let renderer;
@@ -53,6 +53,12 @@ export function createViewport(host, dir3d) {
   const camera = new THREE.PerspectiveCamera(35, 1, 1, 100000);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.addEventListener('change', render);
+  // SketchUp-style navigation: middle drag orbits (full 360 around), Shift+middle pans, wheel zooms toward the cursor.
+  // The active tool (O/H/Z) decides what left drag does; right drag pans.
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
+  controls.zoomToCursor = true;
+  const TOOLS = { orbit: [THREE.MOUSE.ROTATE, 'grab'], pan: [THREE.MOUSE.PAN, 'move'], zoom: [THREE.MOUSE.DOLLY, 'ns-resize'] };
+  let tool = 'orbit';
 
   let obj = null, parts = [], box = null, grid = null, dimGroup = null, dimLabels = [];
   let explode = 0, showDims = true, showGrid = true, isolateId = null, selId = null;
@@ -151,7 +157,7 @@ export function createViewport(host, dir3d) {
   let down = null;
   renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || !obj) return;
+    if (tool !== 'orbit' || e.button !== 0 || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || !obj) return;
     const r = renderer.domElement.getBoundingClientRect();
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
@@ -177,6 +183,13 @@ export function createViewport(host, dir3d) {
       if (first) fit(DEFDIR.clone());
     },
     fit: () => fit(),
+    setTool(t) {
+      if (!TOOLS[t]) return;
+      tool = t;
+      controls.mouseButtons.LEFT = TOOLS[t][0];
+      renderer.domElement.style.cursor = TOOLS[t][1];
+    },
+    camera, target: controls.target,
     reset: () => { explode = 0; fit(DEFDIR.clone()); applyState(); },
     setExplode(k) { explode = k; applyState(); },
     setDims(v) { showDims = v; if (dimGroup) dimGroup.visible = v; labels.style.display = v ? '' : 'none'; render(); },

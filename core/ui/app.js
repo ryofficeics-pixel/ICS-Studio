@@ -124,7 +124,16 @@ export function mount(mod, root = document.body) {
     if (!on && !vp.selected()) return toast('Klik sebuah bagian di 3D dulu');
     isoB.classList.toggle('on', vp.isolate(!on));
   });
+  const NAV = [['orbit', 'Orbit', 'O'], ['pan', 'Geser', 'H'], ['zoom', 'Zoom', 'Z']];
+  const setTool = (t) => { vp.setTool(t); navBtns.forEach((b) => b.classList.toggle('on', b.dataset.tool === t)); };
+  const navBtns = NAV.map(([t, name, key]) => btn(name, () => setTool(t), t === 'orbit' ? 'on' : '', { 'data-tool': t, title: `${name} (${key}). Tengah: orbit, Shift+tengah: geser, roda: zoom ke kursor` }));
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || !pane3d.classList.contains('show')) return;
+    const n = NAV.find((x) => x[2] === e.key.toUpperCase());
+    if (n) setTool(n[0]);
+  });
   const tools = el('div', { class: 'vptools' },
+    ...navBtns,
     btn('Fit', () => vp.fit()), btn('Reset kamera', () => { exploderEl.value = 0; vp.reset(); }),
     el('label', {}, 'Explode ', exploderEl),
     el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => vp.setDims(e.target.checked) }), 'Dimensi'),
