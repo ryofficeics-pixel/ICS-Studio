@@ -2,7 +2,7 @@
 import { corners, bounds } from '../geometry/parts.js';
 import { mat } from '../schema/materials.js';
 import { sectionLayout } from './section.js';
-import { dimensions, breaks, tierCount, textLen, TW } from './dims.js';
+import { OFF, GAP, dimensions, breaks, tierCount, textLen, TW } from './dims.js';
 
 export const SECTION_VIEWS = { sectMid: 'Potongan tengah', sectEnd: 'Potongan tumpuan' };
 export const VIEWS = { front: 'Depan', side: 'Samping kiri', top: 'Atas / denah', iso: 'Isometrik', axon: 'Aksonometri' };
@@ -59,7 +59,7 @@ export function viewLayout(parts, view = 'front', { width = 800, dims = true, ti
   const fs = big / 38, sw = big / 600;
   const bx = breaks(items.flatMap((i) => i.poly.map((q) => q[0]))), by = breaks(items.flatMap((i) => i.poly.map((q) => q[1])));
   const tiers = dims ? Math.max(tierCount(bx.length), tierCount(by.length)) : 0;
-  const mL = dims ? fs * (1.2 + tiers * 2.8 + 1.6) : fs, mB = mL, mR = fs * 1.5, band = fs * 3.2;
+  const mL = dims ? fs * (OFF + tiers * GAP + 1.6) : fs, mB = mL, mR = fs * 1.5, band = fs * 3.2;
   const vb = [box.x0 - mL, box.y0 - band, w + mL + mR, h + band + mB];
   const f = PROJ[view], ghost = bars.length ? 0.12 : null;
   const body = items.map((i) => {
@@ -76,7 +76,7 @@ export function viewLayout(parts, view = 'front', { width = 800, dims = true, ti
   const trect = title ? { x0: vb[0] + fs, y0: vb[1] + fs * 0.4, x1: vb[0] + fs + textLen(title + ' · mm', tfs), y1: vb[1] + fs * 0.4 + tfs * 1.2 } : null;
   const cap = title ? `<text x="${r1(vb[0] + fs)}" y="${r1(trect.y0 + tfs)}" font-size="${r1(tfs)}" fill="#1c2329" font-family="sans-serif" font-weight="600" data-title="1">${tt}</text>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(r1).join(' ')}" width="${width}" height="${Math.round((width * vb[3]) / vb[2])}" data-view="${view}">${body}${d}${cap}</svg>`;
-  return { svg, vb, box, labels, title: trect, omitted, polys: items.map((i) => i.poly), bars: bars.map((p) => p.path.map(f)) };
+  return { fs, svg, vb, box, labels, title: trect, omitted, polys: items.map((i) => i.poly), bars: bars.map((p) => p.path.map(f)) };
 }
 
 export const viewSVG = (parts, view, o) => viewLayout(parts, view, o).svg;

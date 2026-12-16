@@ -3,7 +3,7 @@ import { MODULES } from '../modules/registry.js';
 import { defaults, sanitize, allParams } from '../core/schema/params.js';
 import { evaluate } from '../core/engine/index.js';
 import { viewLayout } from '../core/elevation/elevation.js';
-import { hit } from '../core/elevation/dims.js';
+import { hit, infl, CLEAR } from '../core/elevation/dims.js';
 
 const rng = (seed) => { let s = seed; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32; };
 export function variants(m, n = 40) {
@@ -41,7 +41,7 @@ export function auditView(L) {
   const bad = [], [vx, vy, vw, vh] = L.vb, all = [...L.labels, ...(L.title ? [L.title] : [])];
   all.forEach((r, i) => {
     if (r.x0 < vx || r.y0 < vy || r.x1 > vx + vw || r.y1 > vy + vh) bad.push('off-canvas');
-    for (let j = i + 1; j < all.length; j++) if (hit(r, all[j])) bad.push('text-text');
+    for (let j = i + 1; j < all.length; j++) if (hit(infl(r, 0), all[j])) bad.push('text-text'); else if (hit(infl(r, 0.9 * 0.5 * L.fs * CLEAR), infl(all[j], 0.9 * 0.5 * L.fs * CLEAR))) bad.push('text-clearance');
     for (const p of L.polys) if (rectHitsPoly(r, p)) { bad.push('text-body'); break; }
   });
   const lines = [...L.svg.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"/g)].map((m) => [[+m[1], +m[2]], [+m[3], +m[4]]]);

@@ -1,6 +1,6 @@
 // Cross-section through the structural parts: concrete outline, bar circles, stirrup loops, callouts and overall dimensions.
 import { mat } from '../schema/materials.js';
-import { dimensions, textLen, TW } from './dims.js';
+import { OFF, GAP, dimensions, textLen, TW } from './dims.js';
 
 const r1 = (v) => Math.round(v * 10) / 10;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -67,8 +67,8 @@ export function sectionLayout(parts, { axis = 'x', frac = 0.5, title = '', width
   callouts.sort((a, b) => a.v - b.v);
   const off = fs * 1.2, x0 = box.x1 + off + fs * 1.5, stack = [];
   let y = box.y0 - fs * 0.2;
-  for (const c of callouts) { y = Math.max(y, Math.min(c.v - fs / 2, box.y1 - fs * 0.2)); stack.push({ ...c, r: { x0, y0: y, x1: x0 + textLen(c.text, fs), y1: y + fs } }); y += fs * 1.25; }
-  const lw = Math.max(...stack.map((c) => c.r.x1 - x0), 0), mL = fs * 4.2, mB = fs * 4.2, mR = off + fs * 1.5 + lw + fs * 0.5, band = fs * 3.2;
+  for (const c of callouts) { y = Math.max(y, Math.min(c.v - fs / 2, box.y1 - fs * 0.2)); stack.push({ ...c, r: { x0, y0: y, x1: x0 + textLen(c.text, fs), y1: y + fs } }); y += fs * 1.45; }
+  const lw = Math.max(...stack.map((c) => c.r.x1 - x0), 0), mL = fs * (OFF + GAP + 0.5), mB = fs * (OFF + GAP + 0.5), mR = off + fs * 1.5 + lw + fs * 0.5, band = fs * 3.2;
   const bottom = Math.max(box.y1 + mB, y + fs * 0.5);
   const vb = [box.x0 - mL, box.y0 - band, w + mL + mR, bottom - box.y0 + band];
   const canvas = { x0: vb[0], y0: vb[1] + band, x1: vb[0] + vb[2], y1: vb[1] + vb[3] };
@@ -86,5 +86,5 @@ export function sectionLayout(parts, { axis = 'x', frac = 0.5, title = '', width
   const trect = title ? { x0: vb[0] + fs * 0.5, y0: vb[1] + fs * 0.4, x1: vb[0] + fs * 0.5 + textLen(t, tfs), y1: vb[1] + fs * 0.4 + tfs * 1.2 } : null;
   const cap = title ? `<text x="${r1(trect.x0)}" y="${r1(trect.y0 + tfs)}" font-size="${r1(tfs)}" fill="#1c2329" font-family="sans-serif" font-weight="600" data-title="1">${esc(t)}</text>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(r1).join(' ')}" width="${width}" height="${Math.round((width * vb[3]) / vb[2])}" data-view="section">${clipDef}${body}${dm.svg}${lead}${txt}${cap}</svg>`;
-  return { svg, vb, box, labels, title: trect, omitted: dm.omitted, polys: cuts.map((c) => [[c.x0, c.y0], [c.x1, c.y0], [c.x1, c.y1], [c.x0, c.y1]]), bars: [], callouts: callouts.length };
+  return { fs, svg, vb, box, labels, title: trect, omitted: dm.omitted, polys: cuts.map((c) => [[c.x0, c.y0], [c.x1, c.y0], [c.x1, c.y1], [c.x0, c.y1]]), bars: [], callouts: callouts.length };
 }
