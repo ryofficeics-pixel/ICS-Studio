@@ -33,7 +33,7 @@ export default {
     { name: 'Kolom tinggi 6 m', params: { H: 6000, floors: 1, areaM2: 16 } },
     { name: 'Kolom 8 lantai', params: { floors: 8, areaM2: 36, H: 3600, fc: 30 } },
   ],
-  generate, envelope, structural: true, design,
+  generate, envelope, structural: true, sectionAxis: 'y', design,
   info(p) {
     const d = design(p);
     if (d.failed) return [{ label: 'Status', value: 'Perlu insinyur: kolom otomatis tidak cukup', ok: false }];

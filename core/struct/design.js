@@ -131,7 +131,7 @@ export function designSlab(i) {
   const minT = Math.max(i.minT || 0, roof ? 100 : 120);
   const denom = { sederhana: 20, satu: 24, dua: 28 }[support === 'kantilever' ? 'sederhana' : support];
   let t = oneWay ? roundUp(short / denom, 10) : roundUp((long * (0.8 + FY / 1400)) / (36 + 9 * beta), 10);
-  t = Math.max(t, minT);
+  t = Math.max(t, minT, roundUp(2 * cover + 110, 10)); // room for the top-bar 90 deg hook between the two covers (up to D16)
   for (let it = 0; it < 60; it++) {
     const wu = 1.2 * (GAMMA_C * t / 1000 + finish) + 1.6 * live; // kN/m2
     const alpha = oneWay ? 1 : long ** 4 / (short ** 4 + long ** 4);
@@ -185,7 +185,7 @@ export function meshSheets(Lx, Ly, lap = 300, sheet = [2100, 5400]) {
 export function designCantilever(i) {
   const FC = i.fc || MAT.fc, FY = i.fy || MAT.fy, O = { fc: FC, fy: FY };
   const { Lc, live = LIVE.balkon, finish = 1.5, edgeDead = 1.0, cover = 20 } = i, warn = [];
-  let t = Math.max(roundUp(Lc / 10, 10), i.minT || 0, 120);
+  let t = Math.max(roundUp(Lc / 10, 10), i.minT || 0, 120, roundUp(2 * cover + 110, 10)); // room for the top-bar hook between the covers
   for (let it = 0; it < 60; it++) {
     const wu = 1.2 * (GAMMA_C * t / 1000 + finish) + 1.6 * live, Lm = Lc / 1000;
     const Mu = (wu * Lm * Lm / 2 + 1.2 * edgeDead * Lm) * N2;

@@ -1,13 +1,17 @@
 // 2D views from parts[]: projects every part's 8 corners and draws the convex hull.
 import { corners, bounds } from '../geometry/parts.js';
 import { mat } from '../schema/materials.js';
+import { sectionLayout } from './section.js';
+import { dimensions, breaks, tierCount, textLen, TW } from './dims.js';
 
+export const SECTION_VIEWS = { sectMid: 'Potongan tengah', sectEnd: 'Potongan tumpuan' };
 export const VIEWS = { front: 'Depan', side: 'Samping kiri', top: 'Atas / denah', iso: 'Isometrik', axon: 'Aksonometri' };
 // Sheet choices for SVG / print / PDF export.
 export const SHEETS = {
   ortho: { label: 'Tampak ortogonal (depan, samping, atas)', views: ['front', 'side', 'top'] },
   iso: { label: 'Isometrik', views: ['iso'] },
   axon: { label: 'Aksonometri (denah 45°, tinggi vertikal)', views: ['axon'] },
+  struct: { label: 'Struktur (depan, potongan tengah, potongan tumpuan)', views: ['front', 'sectMid', 'sectEnd'], structural: true },
   all: { label: 'Semua (ortogonal + isometrik + aksonometri)', views: ['front', 'side', 'top', 'iso', 'axon'] },
 };
 const C = Math.SQRT1_2, PITCH = Math.atan(Math.SQRT1_2); // 35.264°: true isometric
@@ -45,38 +49,42 @@ export function project(parts, view = 'front') {
   return { items, box: { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) } };
 }
 
-// Self-contained SVG string. opts: {width px, dims bool, title}
-export function viewSVG(parts, view = 'front', { width = 800, dims = true, title = '' } = {}) {
+// Layout + SVG. Returns { svg, vb, box, labels (text rects), title (rect), omitted, polys (body polygons) }.
+export function viewLayout(parts, view = 'front', { width = 800, dims = true, title = '', axis = 'x' } = {}) {
+  if (view === 'sectMid' || view === 'sectEnd') return sectionLayout(parts, { axis, frac: view === 'sectMid' ? 0.5 : 0.06, title, width });
   if (view === 'iso' || view === 'axon') dims = false; // shortcut: no dimension lines on skewed views, size is in the schedule
-  const { items, box } = project(parts, view);
-  const w = box.x1 - box.x0, h = box.y1 - box.y0;
-  const m = Math.max(w, h) * 0.14 + 20; // margin (room for dimension lines)
-  const fs = Math.max(w, h) / 38;
-  const vb = [box.x0 - m, box.y0 - m, w + 2 * m, h + 2 * m];
-  const sw = Math.max(w, h) / 600;
+  const solid = parts.filter((p) => p.shape !== 'bar'), bars = parts.filter((p) => p.shape === 'bar');
+  const { items, box } = project(solid, view);
+  const w = box.x1 - box.x0, h = box.y1 - box.y0, big = Math.max(w, h);
+  const fs = big / 38, sw = big / 600;
+  const bx = breaks(items.flatMap((i) => i.poly.map((q) => q[0]))), by = breaks(items.flatMap((i) => i.poly.map((q) => q[1])));
+  const tiers = dims ? Math.max(tierCount(bx.length), tierCount(by.length)) : 0;
+  const mL = dims ? fs * (1.2 + tiers * 2.8 + 1.6) : fs, mB = mL, mR = fs * 1.5, band = fs * 3.2;
+  const vb = [box.x0 - mL, box.y0 - band, w + mL + mR, h + band + mB];
+  const f = PROJ[view], ghost = bars.length ? 0.12 : null;
   const body = items.map((i) => {
     const pts = i.poly.map(([u, v]) => `${r1(u)},${r1(v)}`).join(' ');
-    return `<polygon data-part="${esc(i.id)}" points="${pts}" fill="${mat(i.material).color}" fill-opacity="${mat(i.material).alpha ? 0.4 : 0.92}" stroke="#2b3138" stroke-width="${sw}" stroke-linejoin="round"><title>${esc(i.name)}</title></polygon>`;
-  }).join('');
-  const hz = view === 'front' ? 'Lebar' : view === 'side' ? 'Kedalaman' : 'Lebar';
-  const vt = view === 'top' ? 'Kedalaman' : 'Tinggi';
-  let d = '';
+    return `<polygon data-part="${esc(i.id)}" points="${pts}" fill="${mat(i.material).color}" fill-opacity="${ghost ?? (mat(i.material).alpha ? 0.4 : 0.92)}" stroke="#2b3138" stroke-width="${sw}" stroke-linejoin="round"><title>${esc(i.name)}</title></polygon>`;
+  }).join('') + bars.map((p) => `<polyline data-bar="${esc(p.mark || '')}" points="${p.path.map((q) => f(q)).map(([u, v]) => `${r1(u)},${r1(v)}`).join(' ')}" fill="none" stroke="${mat(p.material).color}" stroke-width="${r1(Math.max(p.dia, sw * 0.8))}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  let d = '', labels = [], omitted = 0;
   if (dims) {
-    const y = box.y1 + m * 0.5, x = box.x0 - m * 0.5, t = sw * 1.4;
-    const line = (x1, y1, x2, y2) => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="#0f766e" stroke-width="${t}"/>`;
-    d = line(box.x0, y, box.x1, y) + line(box.x0, y - m * 0.12, box.x0, y + m * 0.12) + line(box.x1, y - m * 0.12, box.x1, y + m * 0.12) +
-      line(x, box.y0, x, box.y1) + line(x - m * 0.12, box.y0, x + m * 0.12, box.y0) + line(x - m * 0.12, box.y1, x + m * 0.12, box.y1) +
-      `<text x="${r1((box.x0 + box.x1) / 2)}" y="${r1(y - fs * 0.4)}" font-size="${r1(fs)}" text-anchor="middle" fill="#0f766e" font-family="sans-serif">${hz} ${Math.round(w)} mm</text>` +
-      `<text transform="translate(${r1(x - fs * 0.4)} ${r1((box.y0 + box.y1) / 2)}) rotate(-90)" font-size="${r1(fs)}" text-anchor="middle" fill="#0f766e" font-family="sans-serif">${vt} ${Math.round(h)} mm</text>`;
+    const r = dimensions({ box, bx, by, fs, sw, canvas: { x0: vb[0], y0: vb[1] + band, x1: vb[0] + vb[2], y1: vb[1] + vb[3] } });
+    d = r.svg; labels = r.labels; omitted = r.omitted;
   }
-  const cap = title ? `<text x="${r1(vb[0] + fs)}" y="${r1(vb[1] + fs * 1.6)}" font-size="${r1(fs * 1.2)}" fill="#1c2329" font-family="sans-serif" font-weight="600">${esc(title)}</text>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(r1).join(' ')}" width="${width}" height="${Math.round((width * vb[3]) / vb[2])}" data-view="${view}">${body}${d}${cap}</svg>`;
+  let tfs = Math.min(fs * 1.2, (vb[2] - 2 * fs) / (Math.max(1, (title + ' · mm').length) * TW * 1.04));
+  const tt = title ? `${esc(title)} · mm` : '';
+  const trect = title ? { x0: vb[0] + fs, y0: vb[1] + fs * 0.4, x1: vb[0] + fs + textLen(title + ' · mm', tfs), y1: vb[1] + fs * 0.4 + tfs * 1.2 } : null;
+  const cap = title ? `<text x="${r1(vb[0] + fs)}" y="${r1(trect.y0 + tfs)}" font-size="${r1(tfs)}" fill="#1c2329" font-family="sans-serif" font-weight="600" data-title="1">${tt}</text>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(r1).join(' ')}" width="${width}" height="${Math.round((width * vb[3]) / vb[2])}" data-view="${view}">${body}${d}${cap}</svg>`;
+  return { svg, vb, box, labels, title: trect, omitted, polys: items.map((i) => i.poly), bars: bars.map((p) => p.path.map(f)) };
 }
 
+export const viewSVG = (parts, view, o) => viewLayout(parts, view, o).svg;
+
 // One sheet with all three views side by side (for SVG export / print).
-export function sheetSVG(parts, title = '', vs = SHEETS.ortho.views) {
+export function sheetSVG(parts, title = '', vs = SHEETS.ortho.views, opts = {}) {
   const W = vs.length > 3 ? 450 : 600, n = vs.length;
-  const svgs = vs.map((v) => viewSVG(parts, v, { width: W, title: `${title} ${VIEWS[v]}`.trim() }));
+  const svgs = vs.map((v) => viewSVG(parts, v, { width: W, title: `${title} ${VIEWS[v] || SECTION_VIEWS[v]}`.trim(), ...opts }));
   const hs = svgs.map((s) => +s.match(/height="(\d+)"/)[1]);
   const H = Math.max(...hs);
   const inner = svgs.map((s, i) => s.replace('<svg ', `<svg x="${i * (W + 20)}" y="0" `)).join('');

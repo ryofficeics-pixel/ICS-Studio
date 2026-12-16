@@ -9,7 +9,7 @@ import { structSchedule, structTables } from '../struct/bbs.js';
 import { rabExport } from '../export/rab.js';
 import * as XLSX from 'xlsx';
 import { exportPDF, TB_FIELDS, TB_DEFAULT } from '../export/pdf.js';
-import { viewSVG, sheetSVG, VIEWS, SHEETS } from '../elevation/elevation.js';
+import { viewSVG, sheetSVG, VIEWS, SECTION_VIEWS, SHEETS } from '../elevation/elevation.js';
 import { History, store, library } from '../state/state.js';
 import { buildPanel, el } from './panel.js';
 import { toOBJ, toDXF, toDXF2D, toDAE } from '../export/cad.js';
@@ -90,15 +90,16 @@ export function mount(mod, root = document.body) {
   };
   const tbData = { ...TB_DEFAULT, ...(store.get('ics.titleblock') || {}) };
   const tbBox = el('details', { class: 'sheetopt tb' }, el('summary', {}, 'Kop gambar (PDF)'), TB_FIELDS.map(([k, l]) => el('label', {}, l, el('input', { type: 'text', value: tbData[k], maxlength: 60, oninput: (e) => { tbData[k] = e.target.value; store.set('ics.titleblock', tbData); } }))));
+  const ortho = () => { const v = SHEETS[sheet].views.filter((x) => VIEWS[x]); return v.length ? v : SHEETS.ortho.views; }; // PDF/DXF 2D draw tampak only; sections go to SVG/print
   const exp = [
     ['Model 3D (GLB)', async () => download(`${slug(mod.name)}.glb`, await partsToGLB(parts), 'model/gltf-binary')],
-    ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name, SHEETS[sheet].views), 'image/svg+xml')],
-    ['Cetak', () => { printHost.innerHTML = `<h2>${mod.name} v${VERSION}</h2>${sheetSVG(parts, mod.name, SHEETS[sheet].views)}${tableHTML()}`; window.print(); }],
-    ['PDF A3 (gambar berskala + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, SHEETS[sheet].views, tbData)],
+    ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name, SHEETS[sheet].views, { axis: mod.sectionAxis }), 'image/svg+xml')],
+    ['Cetak', () => { printHost.innerHTML = `<h2>${mod.name} v${VERSION}</h2>${sheetSVG(parts, mod.name, SHEETS[sheet].views, { axis: mod.sectionAxis })}${tableHTML()}`; window.print(); }],
+    ['PDF A3 (gambar berskala + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, ortho(), tbData)],
     ['SketchUp (DAE, berwarna)', () => download(`${slug(mod.name)}.dae`, toDAE(parts, mod.name), 'model/vnd.collada+xml')],
     ['SketchUp (OBJ, tanpa warna)', () => download(`${slug(mod.name)}.obj`, toOBJ(parts, mod.name), 'text/plain')],
     ['AutoCAD (DXF 3D, mm)', () => download(`${slug(mod.name)}.dxf`, toDXF(parts, mod.layer), 'application/dxf')],
-    ['AutoCAD (DXF 2D, garis tampak)', () => download(`${slug(mod.name)}-2d.dxf`, toDXF2D(parts, SHEETS[sheet].views, mod.name, mod.layer), 'application/dxf')],
+    ['AutoCAD (DXF 2D, garis tampak)', () => download(`${slug(mod.name)}-2d.dxf`, toDXF2D(parts, ortho(), mod.name, mod.layer), 'application/dxf')],
     ['Simpan ke berkas (JSON)', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json')],
     ['Muat dari berkas (JSON)', () => fileIn.click()],
     ['Schedule (CSV)', () => download(`${slug(mod.name)}-schedule.csv`, toCSV(scheduleTable(sch)), 'text/csv;charset=utf-8')],
@@ -109,7 +110,7 @@ export function mount(mod, root = document.body) {
     ] : []),
     ['RAB-export (JSON)', () => download(`${slug(mod.name)}-rab.json`, JSON.stringify(rabExport(mod, params, parts), null, 2), 'application/json')],
   ];
-  const sheetSel = el('select', { 'aria-label': 'Tampak untuk SVG, Cetak, PDF', onchange: () => { sheet = sheetSel.value; } }, Object.entries(SHEETS).map(([k, v]) => el('option', { value: k }, v.label)));
+  const sheetSel = el('select', { 'aria-label': 'Tampak untuk SVG, Cetak, PDF', onchange: () => { sheet = sheetSel.value; } }, Object.entries(SHEETS).filter(([, v]) => !v.structural || mod.structural).map(([k, v]) => el('option', { value: k }, v.label)));
   const menu = el('div', { class: 'menu' }, btn('Ekspor ▾', (e) => { e.stopPropagation(); menu.classList.toggle('open'); }, 'pri'),
     el('div', { class: 'pop', onclick: (e) => e.stopPropagation() }, el('label', { class: 'sheetopt' }, 'Tampak SVG / Cetak / PDF / DXF 2D', sheetSel), tbBox, exp.map(([t, fn]) => btn(t, async () => { menu.classList.remove('open'); try { await fn(); } catch (err) { toast(`Ekspor gagal: ${err.message}`, true); } }))));
   document.addEventListener('click', () => menu.classList.remove('open'));
@@ -123,7 +124,7 @@ export function mount(mod, root = document.body) {
 
   const tabDefs = [['3D', 'pane3d'], ['Elevasi 2D', 'pane2d'], ['Schedule', 'paneS'], ...(mod.structural ? [['Struktur', 'paneT']] : [])];
   const tabs = el('div', { class: 'tabs', role: 'tablist' }, tabDefs.map(([t, id], i) => el('button', { role: 'tab', 'aria-selected': i === 0, 'data-pane': id, onclick: () => showTab(id) }, t)));
-  const viewBtns = Object.entries(VIEWS).map(([v, t]) => btn(t, () => { view = v; drawElev(); }, '', { 'data-view': v }));
+  const viewBtns = Object.entries({ ...VIEWS, ...(mod.structural ? SECTION_VIEWS : {}) }).map(([v, t]) => btn(t, () => { view = v; drawElev(); }, '', { 'data-view': v }));
 
   const exploderEl = el('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: 0, 'aria-label': 'Explode', oninput: (e) => vp.setExplode(+e.target.value) });
   const isoB = btn('Isolasi bagian', () => {
@@ -196,7 +197,7 @@ export function mount(mod, root = document.body) {
   }
 
   function drawElev() {
-    elevHost.innerHTML = viewSVG(parts, view, { width: 900, title: `${mod.name}: ${VIEWS[view]}` });
+    elevHost.innerHTML = viewSVG(parts, view, { width: 900, title: `${mod.name}: ${VIEWS[view] || SECTION_VIEWS[view]}`, axis: mod.sectionAxis });
     for (const b of viewBtns) b.classList.toggle('on', b.dataset.view === view);
   }
 
