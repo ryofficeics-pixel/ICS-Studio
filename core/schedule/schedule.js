@@ -5,7 +5,7 @@ import { sortedDims, areaM2, volumeM3, measure } from '../geometry/parts.js';
 export function buildSchedule(parts) {
   const map = new Map();
   for (const p of parts) {
-    const dims = sortedDims(p).map((v) => Math.round(v * 10) / 10);
+    const dims = (p.shape === 'bar' ? [p.len, p.dia, p.dia] : sortedDims(p)).map((v) => Math.round(v * 10) / 10);
     const key = [p.name, p.group, dims.join('x'), p.material, p.shape || ''].join('|');
     let r = map.get(key);
     if (!r) {

@@ -57,6 +57,12 @@ import etalase from './ics-etalase/index.js';
 import ramp from './ics-ramp/index.js';
 import posjaga from './ics-posjaga/index.js';
 import planter from './ics-planter/index.js';
+import sloof from './ics-sloof/index.js';
+import balok from './ics-balok/index.js';
+import kolom from './ics-kolom/index.js';
+import ringbalok from './ics-ringbalok/index.js';
+import dak from './ics-dak/index.js';
+import kantilever from './ics-kantilever/index.js';
 
-export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, odu, tangga, rak, rolling, septic, garasi, kolam, tandon, mezanin, lemari, sepatu, gazebo, pergola, jemuran, roster, lamella, resepsionis, counter, bangku, panggung, signage, etalase, ramp, posjaga, planter, ui];
+export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, odu, tangga, rak, rolling, septic, garasi, kolam, tandon, mezanin, sloof, balok, kolom, ringbalok, dak, kantilever, lemari, sepatu, gazebo, pergola, jemuran, roster, lamella, resepsionis, counter, bangku, panggung, signage, etalase, ramp, posjaga, planter, ui];
 export const byId = (id) => MODULES.find((m) => m.id === id);

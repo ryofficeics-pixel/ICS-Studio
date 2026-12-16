@@ -2,7 +2,7 @@
 
 Suite konfigurator parametrik arsitektur dan interior di browser (clean-room). Tiap modul: **parameter → generator → `parts[]` → 3D + elevasi 2D → schedule/cut list → ekspor**. Semua keluaran dihitung dari `parts[]` yang sama.
 
-53 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, Pondasi, Portal, Kuda, Parkir, Talang, Odu, Tangga, Rak, Rolling, Septic, Garasi, Kolam, Tandon, Mezanin, Lemari, Sepatu, Gazebo, Pergola, Jemuran, Roster, Lamella, Resepsionis, Counter, Bangku, Panggung, Signage, Etalase, Ramp, PosJaga, Planter, UI. Peluncur: `dist/hub/index.html`.
+59 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, Pondasi, Portal, Kuda, Parkir, Talang, Odu, Tangga, Rak, Rolling, Septic, Garasi, Kolam, Tandon, Mezanin, Lemari, Sepatu, Gazebo, Pergola, Jemuran, Roster, Lamella, Resepsionis, Counter, Bangku, Panggung, Signage, Etalase, Ramp, PosJaga, Planter, UI; struktur (SNI 2847:2019): Sloof, Balok, Kolom, Ring Balok, Dak, Kantilever. Peluncur: `dist/hub/index.html`.
 
 ## Cara pakai
 ```
@@ -14,7 +14,7 @@ npm run smoke    # Playwright headless atas dist via file:// (butuh Playwright)
 ```
 Buka `dist/hub/index.html` langsung (`file://`). Tanpa CDN dan tanpa permintaan jaringan; Three.js, SheetJS, jsPDF di-bundel ke tiap berkas (~1,7 MB per modul).
 
-Per modul: panel properti dari skema, preset, Undo/Redo, Simpan di perangkat (nama bebas, tersimpan di localStorage browser masing-masing; tidak dikirim ke server), Simpan/Muat berkas JSON (di menu Ekspor), tab 3D (orbit, grid, dimensi, Fit, Reset, explode, layer, isolasi), Elevasi 2D (depan, samping, atas), Schedule (dimensi, qty, material, m², m³, estimasi lembar), menu Ekspor.
+Per modul: panel properti dari skema, preset, Undo/Redo, Simpan di perangkat (nama bebas, tersimpan di localStorage browser masing-masing; tidak dikirim ke server), Simpan/Muat berkas JSON (di menu Ekspor), tab 3D (orbit, grid, dimensi, Fit, Reset, explode, layer, isolasi), Elevasi 2D (depan, samping, atas; rantai dimensi tanpa tabrakan; modul struktur: potongan tengah dan tumpuan dengan callout tulangan), Schedule (dimensi, qty, material, m², m³, estimasi lembar), menu Ekspor.
 
 ## Ekspor
 | Menu | Berkas |
@@ -74,3 +74,6 @@ Part: `{id,name,group,w,h,d,pos,rot,material,qty,shape?}`; mm; x kanan, y atas, 
 - Smoke test butuh Chromium dengan WebGL.
 
 Lisensi dan riset: `docs/RESEARCH.md`, `docs/DEPENDENCIES.md`. Hasil tes: `docs/TESTING.md`.
+
+## Modul struktur
+Balok, Sloof, Ring Balok, Kolom, Dak, Kantilever: bentang, beban, mutu, dan selimut menentukan dimensi, diameter, jumlah, jarak besi, begel (kait 135°), sambungan lewatan, dan kait 90°. Tab **Struktur**: daftar pembengkokan besi (BBS), rekap per diameter dengan rencana potong batang 12 m, bendrat (1,5% berat besi, asumsi), wiremesh, bekisting (m², multipleks), beton (m³); ekspor XLSX/CSV. Hasil adalah estimasi awal (batasan di panel ringkasan), bukan pengganti hitungan insinyur. Spesifikasi: `docs/superpowers/specs/2026-12-16-struktur-design.md`.
