@@ -7,8 +7,8 @@ import { mat } from '../schema/materials.js';
 import { scheduleTable, toCSV } from '../schedule/schedule.js';
 import { structSchedule, structTables } from '../struct/bbs.js';
 import { rabExport } from '../export/rab.js';
-import * as XLSX from 'xlsx';
-import { exportPDF, TB_FIELDS, TB_DEFAULT } from '../export/pdf.js';
+import { TB_FIELDS, TB_DEFAULT } from '../export/titleblock.js';
+// shortcut: SheetJS and jsPDF load on first export (separate chunks in the web build), single-file dist inlines them
 import { viewSVG, sheetSVG, VIEWS, SECTION_VIEWS, SHEETS } from '../elevation/elevation.js';
 import { History, store, library } from '../state/state.js';
 import { buildPanel, el } from './panel.js';
@@ -24,8 +24,8 @@ export function toast(msg, err = false) {
 }
 
 const fmtN = (v, n = 2) => v.toLocaleString('id-ID', { minimumFractionDigits: n, maximumFractionDigits: n });
-function xlsxMulti(sheets) { const wb = XLSX.utils.book_new(); for (const [n, t] of sheets) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(t), n); return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }); }
-function xlsxBytes(table) { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(table), 'Schedule'); return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }); }
+async function xlsxMulti(sheets) { const XLSX = await import('xlsx'); const wb = XLSX.utils.book_new(); for (const [n, t] of sheets) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(t), n); return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }); }
+async function xlsxBytes(table) { const XLSX = await import('xlsx'); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(table), 'Schedule'); return XLSX.write(wb, { type: 'array', bookType: 'xlsx' }); }
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export function mount(mod, root = document.body) {
@@ -95,7 +95,7 @@ export function mount(mod, root = document.body) {
     ['Model 3D (GLB)', async () => download(`${slug(mod.name)}.glb`, await partsToGLB(parts), 'model/gltf-binary')],
     ['Gambar 2D (SVG)', () => download(`${slug(mod.name)}-2d.svg`, sheetSVG(parts, mod.name, SHEETS[sheet].views, { axis: mod.sectionAxis }), 'image/svg+xml')],
     ['Cetak', () => { printHost.innerHTML = `<h2>${mod.name} v${VERSION}</h2>${sheetSVG(parts, mod.name, SHEETS[sheet].views, { axis: mod.sectionAxis })}${tableHTML()}`; window.print(); }],
-    ['PDF A3 (gambar berskala + schedule)', () => exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, ortho(), tbData)],
+    ['PDF A3 (gambar berskala + schedule)', async () => (await import('../export/pdf.js')).exportPDF(mod, parts, sch, `${slug(mod.name)}.pdf`, ortho(), tbData)],
     ['SketchUp (DAE, berwarna)', () => download(`${slug(mod.name)}.dae`, toDAE(parts, mod.name), 'model/vnd.collada+xml')],
     ['SketchUp (OBJ, tanpa warna)', () => download(`${slug(mod.name)}.obj`, toOBJ(parts, mod.name), 'text/plain')],
     ['AutoCAD (DXF 3D, mm)', () => download(`${slug(mod.name)}.dxf`, toDXF(parts, mod.layer), 'application/dxf')],
@@ -103,9 +103,9 @@ export function mount(mod, root = document.body) {
     ['Simpan ke berkas (JSON)', () => download(`${slug(mod.name)}-desain.json`, JSON.stringify({ format: 'ICS-Studio-Design', version: 1, module: mod.id, moduleName: mod.name, params, savedAt: new Date().toISOString() }, null, 2), 'application/json')],
     ['Muat dari berkas (JSON)', () => fileIn.click()],
     ['Schedule (CSV)', () => download(`${slug(mod.name)}-schedule.csv`, toCSV(scheduleTable(sch)), 'text/csv;charset=utf-8')],
-    ['Schedule (XLSX)', () => download(`${slug(mod.name)}-schedule.xlsx`, xlsxBytes(scheduleTable(sch)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
+    ['Schedule (XLSX)', async () => download(`${slug(mod.name)}-schedule.xlsx`, await xlsxBytes(scheduleTable(sch)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
     ...(mod.structural ? [
-      ['Struktur: BBS + rekap (XLSX)', () => { const t = structTables(structSchedule(parts)); download(`${slug(mod.name)}-pembesian.xlsx`, xlsxMulti([['BBS', t.bbs], ['Rekap diameter', t.rekap], ['Material lain', t.other]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }],
+      ['Struktur: BBS + rekap (XLSX)', async () => { const t = structTables(structSchedule(parts)); download(`${slug(mod.name)}-pembesian.xlsx`, await xlsxMulti([['BBS', t.bbs], ['Rekap diameter', t.rekap], ['Material lain', t.other]]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); }],
       ['Struktur: BBS (CSV)', () => download(`${slug(mod.name)}-bbs.csv`, toCSV(structTables(structSchedule(parts)).bbs), 'text/csv;charset=utf-8')],
     ] : []),
     ['RAB-export (JSON)', () => download(`${slug(mod.name)}-rab.json`, JSON.stringify(rabExport(mod, params, parts), null, 2), 'application/json')],

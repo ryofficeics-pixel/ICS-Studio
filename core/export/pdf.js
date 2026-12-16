@@ -1,5 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { TB_FIELDS, TB_DEFAULT } from './titleblock.js';
+export { TB_FIELDS, TB_DEFAULT };
 import { project, VIEWS, SHEETS } from '../elevation/elevation.js';
 import { mat } from '../schema/materials.js';
 import { scheduleTable } from '../schedule/schedule.js';
@@ -12,8 +14,6 @@ const PW = 420, PH = 297, FX = 20, FY = 10, FW = 390, FH = 277, TBW = 180, TBH =
 const MM = 2.8346; // pt per mm
 const pt = (mm) => mm * MM;
 
-export const TB_FIELDS = [['company', 'Perusahaan'], ['project', 'Proyek'], ['location', 'Lokasi'], ['client', 'Klien'], ['drawn', 'Digambar'], ['checked', 'Diperiksa'], ['approved', 'Disetujui'], ['rev', 'Revisi'], ['status', 'Status']];
-export const TB_DEFAULT = { company: '', project: '', location: '', client: '', drawn: '', checked: '', approved: '', rev: '00', status: 'DRAFT' };
 
 function cell(doc, x, y, w, h, label, value, size = 2.5) {
   doc.setLineWidth(0.18); doc.rect(x, y, w, h);
