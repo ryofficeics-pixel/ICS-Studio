@@ -49,7 +49,7 @@ for (const m of MODULES.filter((x) => !want.length || want.includes(x.id))) {
   await page.waitForFunction(() => window.ICS?.studio?.parts?.length > 0);
   const snap = () => page.evaluate(() => {
     const s = window.ICS.studio;
-    return { parts: s.parts.length, mesh: s.vp.stats().total, polys: document.querySelectorAll('.elev polygon[data-part]').length, rows: document.querySelectorAll('.sched tbody tr').length, qty: s.schedule.totals.qty, area: s.schedule.totals.area, sig: JSON.stringify(s.parts.map((p) => [p.w, p.h, p.d, p.pos])) };
+    return { parts: s.parts.length, mesh: s.vp.stats().total, polys: document.querySelectorAll('.elev polygon[data-part], .elev polyline[data-bar]').length, rows: document.querySelectorAll('.sched tbody tr').length, qty: s.schedule.totals.qty, area: s.schedule.totals.area, sig: JSON.stringify(s.parts.map((p) => [p.w, p.h, p.d, p.pos])) };
   });
   const a = await snap();
   ok(a.parts === a.polys, `2D polygons ${a.polys} != parts ${a.parts}`);

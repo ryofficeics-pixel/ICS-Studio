@@ -35,3 +35,4 @@
 | ICS-Kamar | selesai, tes unit + smoke lulus |
 | ICS-Ruang | selesai, tes unit + smoke lulus |
 | ICS-Ui | selesai, tes unit + smoke lulus |
+| ICS-Sloof, Balok, Kolom, Ring Balok, Dak, Kantilever | selesai (F9 struktur), tes unit + audit tata letak 2D lulus; hitungan awal SNI 2847:2019, perlu verifikasi insinyur |
