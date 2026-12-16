@@ -1,6 +1,8 @@
 // Part model + geometry math. All lengths in mm; x right, y up, z toward viewer; pos = part centre.
-// part = { id, name, group, w, h, d, pos:[x,y,z], rot:[rx,ry,rz] (deg, XYZ order), material, qty, shape? ('box'|'cyl') }
+// part = { id, name, group, w, h, d, pos:[x,y,z], rot:[rx,ry,rz] (deg, XYZ order), material, qty, shape? ('box'|'cyl'|'bar') }
+// bar part: w/h/d = bounding box of the path, plus { path (world polyline), pts (sharp), len (mm), dia, mark, type, mesh? }; rot is always [0,0,0].
 import { mat, MATERIALS } from '../schema/materials.js';
+import { kgPerM } from '../struct/code.js';
 
 const RAD = Math.PI / 180;
 
@@ -39,6 +41,14 @@ export class Builder {
   member(name, group, material, a, b, sx, sy) {
     const v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     return this._push(name, group, material, sx, sy, Math.hypot(...v), [0, 1, 2].map((i) => (a[i] + b[i]) / 2), rotAlong(v));
+  }
+  // Rebar from a descriptor made by struct/rebar.js bar(); path points are world coordinates.
+  bar(name, group, b, { material = 'tulangan', mesh = false } = {}) {
+    const mn = [0, 1, 2].map((i) => Math.min(...b.path.map((q) => q[i])) - b.dia / 2), mx = [0, 1, 2].map((i) => Math.max(...b.path.map((q) => q[i])) + b.dia / 2);
+    const p = this._push(name, group, material, mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2], mn.map((v, i) => (v + mx[i]) / 2), [0, 0, 0], 'bar');
+    Object.assign(p, { dia: b.dia, path: b.path, pts: b.pts, len: b.len, mark: b.mark, type: b.type });
+    if (mesh) p.mesh = true;
+    return p;
   }
   // Append another module's parts with an offset (and optional rotation about Y, deg) and id/group prefix.
   merge(parts, prefix, [ox, oy, oz] = [0, 0, 0], ry = 0) {
@@ -108,6 +118,7 @@ export const lengthM = (p) => sortedDims(p)[0] / 1e3;
 
 // Quantity of one part (x qty) in the unit its material is priced by.
 export function measure(p) {
+  if (p.shape === 'bar') return { unit: 'kg', value: ((p.len / 1000) * kgPerM(p.dia)) * p.qty };
   const m = mat(p.material);
   const per = m.kind === 'sheet' ? areaM2(p) : m.kind === 'solid' ? volumeM3(p) : m.kind === 'linear' ? lengthM(p) : 1;
   return { unit: m.unit, value: per * p.qty };

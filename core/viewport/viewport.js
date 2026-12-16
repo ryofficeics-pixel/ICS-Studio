@@ -6,19 +6,27 @@ import { bounds } from '../geometry/parts.js';
 
 const D2R = Math.PI / 180;
 
+// Rebar as a tube along its (arc-sampled) polyline, centred on p.pos so explode/selection work like other parts.
+function barGeometry(p) {
+  const pts = p.path.map((q) => new THREE.Vector3(q[0] - p.pos[0], q[1] - p.pos[1], q[2] - p.pos[2]));
+  const curve = new THREE.CurvePath();
+  for (let i = 1; i < pts.length; i++) if (pts[i].distanceToSquared(pts[i - 1]) > 1e-6) curve.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
+  return new THREE.TubeGeometry(curve, Math.max(2, (pts.length - 1) * 2), p.dia / 2, 6, false);
+}
+
 // Build a Group from parts[] (shared by viewport and GLB export).
 export function buildObject(parts, { edges = true } = {}) {
   const root = new THREE.Group();
   for (const p of parts) {
     const m = mat(p.material);
-    const geo = p.shape === 'cyl' ? new THREE.CylinderGeometry(p.w / 2, p.w / 2, p.h, 28) : new THREE.BoxGeometry(p.w, p.h, p.d);
+    const geo = p.shape === 'bar' ? barGeometry(p) : p.shape === 'cyl' ? new THREE.CylinderGeometry(p.w / 2, p.w / 2, p.h, 28) : new THREE.BoxGeometry(p.w, p.h, p.d);
     const mt = new THREE.MeshStandardMaterial({ color: m.color, roughness: 0.75, metalness: m.kind === 'linear' ? 0.5 : 0.05, transparent: !!m.alpha, opacity: m.alpha || 1 });
     const mesh = new THREE.Mesh(geo, mt);
     mesh.name = p.name;
     mesh.userData.part = p;
     mesh.position.set(...p.pos);
     mesh.rotation.set(p.rot[0] * D2R, p.rot[1] * D2R, p.rot[2] * D2R, 'XYZ');
-    if (edges) {
+    if (edges && p.shape !== 'bar') {
       const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: 0x1c2329, transparent: true, opacity: 0.35 }));
       e.userData.edge = true;
       mesh.add(e);

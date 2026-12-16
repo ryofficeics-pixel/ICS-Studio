@@ -26,6 +26,8 @@ export const MATERIALS = {
   lantai: { label: 'Lantai / alas', color: '#e5ddd0', kind: 'sheet', unit: 'm2', code: 'LTI', price: { key: 'keramik', satuan: 'dus', per: 1.44 } },
   hardware: { label: 'Hardware', color: '#2f3a44', kind: 'piece', unit: 'unit', code: 'HW', price: { key: 'aksesorisKusen', satuan: 'set', per: 4, note: 'hardware: 4 bagian dihitung 1 set aksesoris (perkiraan)' } },
   lampu: { label: 'Lampu / bohlam', color: '#ffe9a8', kind: 'piece', unit: 'unit', code: 'LMP', price: { key: 'lampu', satuan: 'unit' } },
+  tulangan: { label: 'Besi tulangan', color: '#3f4851', kind: 'piece', unit: 'kg', code: 'TUL', price: { key: 'bajaProfilPerKg', satuan: 'kg', per: 1, note: 'harga besi profil dipakai sebagai perkiraan; isi harga besi beton per kg' } },
+  wiremesh: { label: 'Wiremesh', color: '#6b7a86', kind: 'piece', unit: 'kg', code: 'WM', price: { key: 'bajaProfilPerKg', satuan: 'kg', per: 1, note: 'harga besi profil dipakai sebagai perkiraan; isi harga wiremesh' } },
   default: { label: 'Lainnya', color: '#bbbbbb', kind: 'solid', unit: 'm3', code: 'LAIN' },
 };
 export const mat = (id) => MATERIALS[id] || MATERIALS.default;
