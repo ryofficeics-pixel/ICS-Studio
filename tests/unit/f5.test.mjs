@@ -42,10 +42,10 @@ test('Ruang: items stay inside the room; oversize item is skipped', () => {
   assert.ok(ruang.info(sanitize(ruang.schema, { w: 2000, d: 2000, k0: 'ics-dapur' })).some((i) => i.ok === false));
 });
 
-test('Registry: all 43 modules, unique ids/codes, ICS- names, UI is a page', () => {
-  assert.equal(MODULES.length, 43);
-  assert.equal(new Set(MODULES.map((m) => m.id)).size, 43);
-  assert.equal(new Set(MODULES.map((m) => m.code)).size, 43);
+test('Registry: all 59 modules, unique ids/codes, ICS- names, UI is a page', () => {
+  assert.equal(MODULES.length, 59);
+  assert.equal(new Set(MODULES.map((m) => m.id)).size, 59);
+  assert.equal(new Set(MODULES.map((m) => m.code)).size, 59);
   assert.ok(MODULES.every((m) => /^ICS-/.test(m.name) && m.icon && m.description));
   assert.equal(ui.kind, 'page');
   assert.ok(!MODULES.some((m) => /^Atur/i.test(m.name)));

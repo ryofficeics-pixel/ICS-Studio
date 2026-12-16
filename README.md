@@ -2,7 +2,7 @@
 
 Suite konfigurator parametrik arsitektur dan interior di browser (clean-room). Tiap modul: **parameter → generator → `parts[]` → 3D + elevasi 2D → schedule/cut list → ekspor**. Semua keluaran dihitung dari `parts[]` yang sama.
 
-43 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, Pondasi, Portal, Kuda, Parkir, Talang, Odu, Tangga, Rak, Rolling, Septic, Garasi, Kolam, Tandon, Mezanin, UI, dan modul struktur (SNI 2847:2019): Sloof, Balok, Kolom, Ring Balok, Dak, Kantilever. Peluncur: `dist/hub/index.html`.
+59 modul: ICS-Simpan, Bukaan, Wall, Tidur, Duduk, Meja, Vanity, Dapur, Island, Tub, Atap, Naik, Gorden, Pendant, Kamar, Ruang, Plafon, Lantai, Pagar, Kanopi, Partisi, TV, Pondasi, Portal, Kuda, Parkir, Talang, Odu, Tangga, Rak, Rolling, Septic, Garasi, Kolam, Tandon, Mezanin, Lemari, Sepatu, Gazebo, Pergola, Jemuran, Roster, Lamella, Resepsionis, Counter, Bangku, Panggung, Signage, Etalase, Ramp, PosJaga, Planter, UI; struktur (SNI 2847:2019): Sloof, Balok, Kolom, Ring Balok, Dak, Kantilever. Peluncur: `dist/hub/index.html`.
 
 ## Cara pakai
 ```
