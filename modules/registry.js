@@ -41,5 +41,22 @@ import kolam from './ics-kolam/index.js';
 import tandon from './ics-tandon/index.js';
 import mezanin from './ics-mezanin/index.js';
 
-export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, odu, tangga, rak, rolling, septic, garasi, kolam, tandon, mezanin, ui];
+import lemari from './ics-lemari/index.js';
+import sepatu from './ics-sepatu/index.js';
+import gazebo from './ics-gazebo/index.js';
+import pergola from './ics-pergola/index.js';
+import jemuran from './ics-jemuran/index.js';
+import roster from './ics-roster/index.js';
+import lamella from './ics-lamella/index.js';
+import resepsionis from './ics-resepsionis/index.js';
+import counter from './ics-counter/index.js';
+import bangku from './ics-bangku/index.js';
+import panggung from './ics-panggung/index.js';
+import signage from './ics-signage/index.js';
+import etalase from './ics-etalase/index.js';
+import ramp from './ics-ramp/index.js';
+import posjaga from './ics-posjaga/index.js';
+import planter from './ics-planter/index.js';
+
+export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, odu, tangga, rak, rolling, septic, garasi, kolam, tandon, mezanin, lemari, sepatu, gazebo, pergola, jemuran, roster, lamella, resepsionis, counter, bangku, panggung, signage, etalase, ramp, posjaga, planter, ui];
 export const byId = (id) => MODULES.find((m) => m.id === id);

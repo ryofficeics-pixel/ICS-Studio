@@ -46,7 +46,7 @@ export function validateSchema(schema) {
 }
 
 // Shorthand constructors keep module schemas compact.
-export const num = (key, label, def, min, max, step = 1, unit = 'mm') => ({ key, label, type: 'number', def, min, max, step, unit });
+export const num = (key, label, def, min, max, step = 1, unit = /^(Jumlah|Laci|Rak)\b/.test(label) ? '' : 'mm') => ({ key, label, type: 'number', def, min, max, step, unit });
 export const sel = (key, label, def, options) => ({ key, label, type: 'select', def, options: options.map((o) => (Array.isArray(o) ? { v: o[0], label: o[1] } : o)) });
 export const bool = (key, label, def) => ({ key, label, type: 'bool', def });
 export const group = (id, label, params, open = true) => ({ id, label, open, params });

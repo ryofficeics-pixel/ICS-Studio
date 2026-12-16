@@ -14,6 +14,7 @@
 - [x] F9 Standar dari Cad-everything-: PDF A3 berskala + kop gambar, layer ISO, dimensi DXF 2D, DAE SketchUp; modul Pondasi, Portal, Kuda, Parkir, Talang (total 28)
 - [x] F10 Modul Odu, Tangga (baja), Rak (gudang), Rolling (door), Septic (total 33)
 - [x] F11 Modul Garasi (sectional), Kolam, Tandon (menara), Mezanin baja (total 37)
+- [x] F10 16 modul: Lemari, Sepatu, Gazebo, Pergola, Jemuran, Roster, Lamella, Resepsionis, Counter, Bangku, Panggung, Signage, Etalase, Ramp, PosJaga, Planter (total 53)
 
 ## Modul
 | Modul | Status |
