@@ -1,5 +1,5 @@
 // Mounts a module definition into the page: panel + 3D + 2D + schedule + export.
-import { defaults, sanitize } from '../schema/params.js';
+import { defaults, sanitize, allParams } from '../schema/params.js';
 import { evaluate } from '../engine/index.js';
 import { bounds } from '../geometry/parts.js';
 import { nestSheets } from '../schedule/nesting.js';
@@ -132,6 +132,25 @@ export function mount(mod, root = document.body) {
     if (!on && !vp.selected()) return toast('Klik sebuah bagian di 3D dulu');
     isoB.classList.toggle('on', vp.isolate(!on));
   });
+  // Motion bar: a module with `motion: '<param key>'` can sweep that parameter from min to max (slider or play), without touching undo history until released.
+  const mo = mod.motion && allParams(mod.schema).find((q) => q.key === mod.motion);
+  let anim = 0, adir = 1, atime = 0, tt = 0;
+  const moSet = (t, commit) => setAll({ ...params, [mo.key]: Math.round((mo.min + (mo.max - mo.min) * t) / mo.step) * mo.step }, commit);
+  const moRange = mo && el('input', { type: 'range', min: 0, max: 100, step: 1, value: 0, 'aria-label': 'Gerak', oninput: (e) => moSet(+e.target.value / 100, false), onchange: (e) => moSet(+e.target.value / 100, true) });
+  const moOut = mo && el('output', {}, '0%');
+  const moPlay = mo && btn('▶ Gerak', () => {
+    if (anim) { cancelAnimationFrame(anim); anim = 0; moPlay.textContent = '▶ Gerak'; setAll(params, true); return; }
+    atime = performance.now(); tt = (params[mo.key] - mo.min) / (mo.max - mo.min); moPlay.textContent = '⏸ Jeda';
+    const tick = (now) => {
+      const t = Math.min(1, Math.max(0, tt + (adir * (now - atime)) / 3000));
+      tt = t;
+      atime = now;
+      if (t >= 1) adir = -1; else if (t <= 0) adir = 1;
+      moSet(t, false);
+      anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  });
   const NAV = [['orbit', 'Orbit', 'O'], ['pan', 'Geser', 'H'], ['zoom', 'Zoom', 'Z']];
   const setTool = (t) => { vp.setTool(t); navBtns.forEach((b) => b.classList.toggle('on', b.dataset.tool === t)); };
   const navBtns = NAV.map(([t, name, key]) => btn(name, () => setTool(t), t === 'orbit' ? 'on' : '', { 'data-tool': t, title: `${name} (${key}). Tengah: orbit, Shift+tengah: geser, roda: zoom ke kursor` }));
@@ -147,6 +166,7 @@ export function mount(mod, root = document.body) {
     el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => vp.setDims(e.target.checked) }), 'Dimensi'),
     el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => vp.setGrid(e.target.checked) }), 'Grid'),
     isoB, btn('Tampilkan semua', () => { vp.clearSelection(); isoB.classList.remove('on'); }),
+    ...(mo ? [el('label', {}, `${mo.label}: `, moRange, ' ', moOut), moPlay] : []),
     layerHost);
 
   const pane3d = el('div', { class: 'pane show', id: 'pane3d' }, tools, vpHost);
@@ -207,6 +227,8 @@ export function mount(mod, root = document.body) {
       ({ parts, schedule: sch } = evaluate(mod, params));
     } catch (e) { toast(`Parameter tidak valid: ${e.message}`, true); return; }
     vp.setParts(parts);
+    if (mo) { const t = Math.round(((params[mo.key] - mo.min) / (mo.max - mo.min)) * 100); moRange.value = t; moOut.textContent = `${t}%`; }
+    if (anim) return; // while playing, skip 2D/schedule redraw; the full redraw happens on pause
     const groups = [...new Set(parts.map((p) => p.group))];
     if (layerHost.dataset.g !== groups.join('|')) {
       layerHost.dataset.g = groups.join('|');

@@ -33,6 +33,11 @@ export class Builder {
   rot(name, group, material, w, h, d, pos, rot = [0, 0, 0]) {
     return this._push(name, group, material, w, h, d, pos, rot);
   }
+  // Box turned deg (about +Y) around the vertical axis through (hx,hz); deg 0 = plain box. Used for doors that swing.
+  hinged(name, group, material, [x0, x1], [y0, y1], [z0, z1], hx, hz, deg) {
+    const f = deg * RAD, c = Math.cos(f), s = Math.sin(f), rx = (x0 + x1) / 2 - hx, rz = (z0 + z1) / 2 - hz;
+    return this._push(name, group, material, x1 - x0, y1 - y0, z1 - z0, [hx + rx * c + rz * s, (y0 + y1) / 2, hz - rx * s + rz * c], [0, deg, 0]);
+  }
   // Vertical cylinder: diameter dia, y extent, centre (cx,cz).
   cyl(name, group, material, dia, [y0, y1], cx = 0, cz = 0, rot = [0, 0, 0]) {
     return this._push(name, group, material, dia, y1 - y0, dia, [cx, (y0 + y1) / 2, cz], rot, 'cyl');

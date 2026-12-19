@@ -75,5 +75,8 @@ Part: `{id,name,group,w,h,d,pos,rot,material,qty,shape?}`; mm; x kanan, y atas, 
 
 Lisensi dan riset: `docs/RESEARCH.md`, `docs/DEPENDENCIES.md`. Hasil tes: `docs/TESTING.md`.
 
+## Gerak (animasi buka-tutup)
+Modul dengan `motion: '<kunci parameter>'` menampilkan bar **Gerak** di tab 3D: slider 0-100% dan tombol putar yang menyapu parameter itu dari min ke maks (tanpa mengisi riwayat Urung selama jalan). Saat ini: Bukaan (sudut daun), Rolling dan Garasi (posisi buka), Lemari, Sepatu, PosJaga (sudut pintu). Modul lain: tambah satu parameter dan satu baris `motion`.
+
 ## Modul struktur
 Balok, Sloof, Ring Balok, Kolom, Dak, Kantilever: bentang, beban, mutu, dan selimut menentukan dimensi, diameter, jumlah, jarak besi, begel (kait 135°), sambungan lewatan, dan kait 90°. Tab **Struktur**: daftar pembengkokan besi (BBS), rekap per diameter dengan rencana potong batang 12 m, bendrat (1,5% berat besi, asumsi), wiremesh, bekisting (m², multipleks), beton (m³); ekspor XLSX/CSV. Hasil adalah estimasi awal (batasan di panel ringkasan), bukan pengganti hitungan insinyur. Spesifikasi: `docs/superpowers/specs/2026-12-16-struktur-design.md`.

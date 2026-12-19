@@ -22,7 +22,7 @@ function generate(p) {
 export default {
   id: 'ics-rolling', layer: 'A-DOOR', name: 'ICS-Rolling', code: 'RLD', phase: 'F8', description: 'Rolling door gudang/garasi: bilah, rel, drum gulungan, motor, posisi buka.',
   icon: '<path d="M3 4h18M5 4v16M19 4v16M5 8h14M5 11h14M5 14h14M5 17h14"/>',
-  schema,
+  schema, motion: 'open',
   presets: [
     { name: 'Rolling door garasi 3 m', params: {} },
     { name: 'Rolling door gudang 5 m (separuh buka)', params: { W: 5000, H: 3500, open: 50 } },

@@ -131,3 +131,24 @@ test('Planter: each tier has its own front wall and soil; trellis only when aske
   const hs = a.filter((q) => q.name === 'Dinding depan').map((q) => Math.round(q.h));
   assert.deepEqual(hs, [150, 300, 450]);
 });
+
+import { Builder } from '../../core/geometry/parts.js';
+import { MODULES } from '../../modules/registry.js';
+import { allParams, defaults } from '../../core/schema/params.js';
+
+test('Builder.hinged: deg 0 is a plain box; 90 deg swings the centre around the hinge', () => {
+  const b = new Builder(), flat = b.hinged('a', 'g', 'mdf', [0, 100], [0, 10], [0, 10], 0, 0, 0), bx = b.box('b', 'g', 'mdf', [0, 100], [0, 10], [0, 10]);
+  assert.deepEqual([flat.pos, flat.rot, flat.w], [bx.pos, bx.rot, bx.w]);
+  const h = b.hinged('c', 'g', 'mdf', [0, 100], [0, 10], [0, 10], 0, 0, 90);
+  assert.deepEqual([h.pos, h.rot], [[5, 5, -50], [0, 90, 0]]);
+});
+test('Motion: each module that declares one sweeps a real numeric param and its parts change', () => {
+  const movers = MODULES.filter((m) => m.motion);
+  assert.deepEqual(movers.map((m) => m.id).sort(), ['ics-bukaan', 'ics-garasi', 'ics-lemari', 'ics-posjaga', 'ics-rolling', 'ics-sepatu']);
+  for (const m of movers) {
+    const q = allParams(m.schema).find((x) => x.key === m.motion);
+    assert.equal(q?.type, 'number', m.id);
+    const at = (v) => JSON.stringify(m.generate(sanitize(m.schema, { ...defaults(m.schema), [m.motion]: v })).map((s) => [s.pos, s.rot]));
+    assert.notEqual(at(q.min), at(q.max), m.id);
+  }
+});

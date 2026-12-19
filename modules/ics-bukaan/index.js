@@ -71,7 +71,7 @@ function leaf(b, p, g, sgn) {
 export default {
   id: 'ics-bukaan', layer: 'A-DOOR', name: 'ICS-Bukaan', code: 'BKN', phase: 'F2', description: 'Pintu dan jendela: kusen, daun, ayunan, kaca.',
   icon: '<rect x="5" y="3" width="14" height="18"/><path d="M5 21h14M12 3v18M15 12h.01"/><path d="M5 3l7 2.5V21"/>',
-  schema,
+  schema, motion: 'angle',
   presets: [
     { name: 'Pintu kamar 90', params: {} },
     { name: 'Pintu ganda kaca', params: { w: 1600, leaves: 'double', infill: 'kacaAtas', mat: 'alu', angle: 35 } },

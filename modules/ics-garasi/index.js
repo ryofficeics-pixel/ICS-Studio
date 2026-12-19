@@ -27,7 +27,7 @@ function generate(p) {
 export default {
   id: 'ics-garasi', layer: 'A-DOOR', name: 'ICS-Garasi', code: 'GRS', phase: 'F9', description: 'Pintu garasi lipat sectional: panel, rel vertikal dan horizontal, pegas, posisi buka.',
   icon: '<path d="M3 21V8l9-5 9 5v13M6 12h12M6 15h12M6 18h12"/>',
-  schema,
+  schema, motion: 'open',
   presets: [
     { name: 'Garasi 1 mobil (tertutup)', params: {} },
     { name: 'Garasi 2 mobil setengah buka', params: { W: 4800, H: 2300, open: 50, n: 6 } },
