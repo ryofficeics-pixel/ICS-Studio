@@ -5,6 +5,8 @@ import { mat, MATERIALS } from '../schema/materials.js';
 import { kgPerM } from '../struct/code.js';
 
 const RAD = Math.PI / 180;
+// Door angle (deg) for an open percentage: 110 deg at 100 %. Never exactly 90 on whole percents, so overlap checks stay meaningful.
+export const swingDeg = (open) => open * 1.1;
 
 export class Builder {
   constructor() {
@@ -33,10 +35,25 @@ export class Builder {
   rot(name, group, material, w, h, d, pos, rot = [0, 0, 0]) {
     return this._push(name, group, material, w, h, d, pos, rot);
   }
-  // Box turned deg (about +Y) around the vertical axis through (hx,hz); deg 0 = plain box. Used for doors that swing.
-  hinged(name, group, material, [x0, x1], [y0, y1], [z0, z1], hx, hz, deg) {
-    const f = deg * RAD, c = Math.cos(f), s = Math.sin(f), rx = (x0 + x1) / 2 - hx, rz = (z0 + z1) / 2 - hz;
-    return this._push(name, group, material, x1 - x0, y1 - y0, z1 - z0, [hx + rx * c + rz * s, (y0 + y1) / 2, hz - rx * s + rz * c], [0, deg, 0]);
+  // Rotate every part added since index i by deg about the vertical axis through (hx,hz) (deg 0 = no-op). Swinging doors and gates.
+  turn(i, hx, hz, deg) {
+    const f = deg * RAD, c = Math.cos(f), s = Math.sin(f);
+    for (const q of this.parts.slice(i)) {
+      const rx = q.pos[0] - hx, rz = q.pos[2] - hz;
+      q.pos = [hx + rx * c + rz * s, q.pos[1], hz - rx * s + rz * c].map((v) => Math.round(v * 100) / 100);
+      if (deg) q.rot = composeYaw(q.rot, deg).map((v) => v || 0);
+    }
+    return this.parts[i];
+  }
+  // Translate every part added since index i (drawers, sliding leaves).
+  slide(i, [dx, dy, dz]) {
+    for (const q of this.parts.slice(i)) q.pos = [q.pos[0] + dx, q.pos[1] + dy, q.pos[2] + dz].map((v) => Math.round(v * 100) / 100);
+  }
+  // Box turned deg about the vertical axis through (hx,hz).
+  hinged(name, group, material, xs, ys, zs, hx, hz, deg) {
+    const i = this.parts.length;
+    this.box(name, group, material, xs, ys, zs);
+    return this.turn(i, hx, hz, deg);
   }
   // Vertical cylinder: diameter dia, y extent, centre (cx,cz).
   cyl(name, group, material, dia, [y0, y1], cx = 0, cz = 0, rot = [0, 0, 0]) {

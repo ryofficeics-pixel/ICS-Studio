@@ -1,10 +1,10 @@
 import { Builder } from '../../core/geometry/parts.js';
-import { num, bool, group } from '../../core/schema/params.js';
+import { num, bool, group, openP } from '../../core/schema/params.js';
 import { envOf } from '../_lib/env.js';
 
 const schema = { groups: [
   group('tank', 'Tangki septic', [num('L', 'Panjang dalam', 2400, 1500, 4000, 100), num('W', 'Lebar dalam', 1200, 800, 2000, 100), num('D', 'Kedalaman dalam', 1500, 1200, 2200, 100), num('t', 'Tebal dinding', 150, 100, 200, 10), num('nc', 'Jumlah ruang', 2, 2, 3, 1)]),
-  group('res', 'Peresapan', [bool('res', 'Bak peresapan', true), num('rl', 'Panjang bak resapan', 1500, 1000, 2500, 100), num('rw', 'Lebar bak resapan', 1200, 800, 2000, 100)]),
+  group('res', 'Peresapan', [bool('res', 'Bak peresapan', true), num('rl', 'Panjang bak resapan', 1500, 1000, 2500, 100), num('rw', 'Lebar bak resapan', 1200, 800, 2000, 100), openP('Geser tutup manhole')]),
 ] };
 
 function generate(p) {
@@ -14,7 +14,7 @@ function generate(p) {
   for (const s of [-1, 1]) b.box('Dinding ujung', 'Tangki', 'dinding', s < 0 ? [-X - t, -X] : [X, X + t], [-D, 0], [-Z, Z]);
   for (let i = 1; i < nc; i++) { const x = -X + (L * i) / nc; b.box('Sekat (lubang limpah di atas)', 'Sekat', 'dinding', [x - t / 2, x + t / 2], [-D, -300], [-Z, Z]); }
   b.box('Pelat penutup', 'Penutup', 'beton', [-X - t, X + t], [0, 100], [-Z - t, Z + t]);
-  for (let i = 0; i < nc; i++) { const x = -X + (L * (i + 0.5)) / nc; b.cyl('Tutup manhole', 'Penutup', 'beton', 600, [100, 140], x, 0); }
+  for (let i = 0; i < nc; i++) { const x = -X + (L * (i + 0.5)) / nc; const i0 = b.parts.length; b.cyl('Tutup manhole', 'Penutup', 'beton', 600, [100, 140], x, 0); b.slide(i0, [0, 0, (p.open / 100) * 800]); }
   b.cyl('Pipa masuk', 'Pipa', 'logam', 100, [-X - t - 300, -X + t], 0, 0, [0, 0, 90]).pos[1] = -400;
   b.cyl('Pipa keluar', 'Pipa', 'logam', 100, [X - t, X + t + 300], 0, 0, [0, 0, 90]).pos[1] = -500;
   b.cyl('Pipa udara', 'Pipa', 'logam', 75, [100, 1600], -X + 200, Z - 150);
@@ -37,7 +37,7 @@ export default {
     { name: 'Septic kantor 3 ruang', params: { L: 3600, W: 1600, D: 1800, nc: 3 } },
     { name: 'Septic tanpa resapan', params: { res: false } },
   ],
-  generate,
+  generate, motion: 'open',
   envelope: envOf(generate),
   info: (p) => [{ label: 'Volume efektif tangki', value: `${((p.L * p.W * (p.D - 300)) / 1e9).toFixed(2)} m³` }],
 };

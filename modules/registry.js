@@ -1,3 +1,4 @@
+import { bounds } from '../core/geometry/parts.js';
 // All modules, in phase order. Tests, build and the hub read this list.
 import simpan from './ics-simpan/index.js';
 import bukaan from './ics-bukaan/index.js';
@@ -65,4 +66,9 @@ import dak from './ics-dak/index.js';
 import kantilever from './ics-kantilever/index.js';
 
 export const MODULES = [simpan, bukaan, wall, tidur, duduk, meja, vanity, dapur, island, tub, atap, naik, gorden, pendant, kamar, ruang, plafon, lantai, pagar, kanopi, partisi, tv, pondasi, portal, kuda, parkir, talang, odu, tangga, rak, rolling, septic, garasi, kolam, tandon, mezanin, sloof, balok, kolom, ringbalok, dak, kantilever, lemari, sepatu, gazebo, pergola, jemuran, roster, lamella, resepsionis, counter, bangku, panggung, signage, etalase, ramp, posjaga, planter, ui];
+// A module with `motion` must hold every pose in its envelope: union of the declared box and the parts at the current pose.
+for (const m of MODULES) if (m.motion) {
+  const base = m.envelope;
+  m.envelope = (p) => { const e = base(p), b = bounds(m.generate(p)); return Object.fromEntries(['x', 'y', 'z'].map((a, i) => [a, [Math.min(e[a][0], b.min[i]), Math.max(e[a][1], b.max[i])]])); };
+}
 export const byId = (id) => MODULES.find((m) => m.id === id);

@@ -1,11 +1,11 @@
 import { Builder } from '../../core/geometry/parts.js';
-import { num, bool, group } from '../../core/schema/params.js';
+import { num, bool, group, openP } from '../../core/schema/params.js';
 import { envOf } from '../_lib/env.js';
 
 const LEG = 100, BR = 60;
 const schema = { groups: [
   group('tank', 'Tandon', [num('td', 'Diameter tandon', 1200, 800, 2500, 50), num('th', 'Tinggi tandon', 1800, 1000, 3000, 100)]),
-  group('tower', 'Menara', [num('H', 'Tinggi menara', 6000, 3000, 12000, 500), num('lv', 'Jumlah ikatan horizontal', 3, 1, 5, 1), bool('ladder', 'Tangga monyet', true)]),
+  group('tower', 'Menara', [num('H', 'Tinggi menara', 6000, 3000, 12000, 500), num('lv', 'Jumlah ikatan horizontal', 3, 1, 5, 1), bool('ladder', 'Tangga monyet', true), openP('Buka tutup tandon')]),
 ] };
 
 function generate(p) {
@@ -22,7 +22,9 @@ function generate(p) {
   }
   b.box('Platform', 'Platform', 'besi', [-S - 100, S + 100], [H, H + 20], [-S - 100, S + 100]);
   b.cyl('Tandon', 'Tandon', 'default', td, [H + 20, H + 20 + th]);
+  const i0 = b.parts.length;
   b.cyl('Tutup tandon', 'Tandon', 'hardware', 350, [H + 20 + th, H + 40 + th]);
+  b.slide(i0, [(p.open / 100) * td * 0.6, (p.open / 100) * 120, 0]);
   b.cyl('Pipa isi', 'Pipa', 'logam', 50, [0, H + 20], 0, 0);
   b.cyl('Pipa keluar', 'Pipa', 'logam', 50, [0, H + 220], S + 60, 0);
   if (p.ladder) {
@@ -42,7 +44,7 @@ export default {
     { name: 'Tandon besar menara 9 m', params: { td: 1800, th: 2500, H: 9000, lv: 4 } },
     { name: 'Tandon rumah menara 4 m', params: { td: 900, th: 1500, H: 4000, lv: 2, ladder: false } },
   ],
-  generate,
+  generate, motion: 'open',
   envelope: envOf(generate),
   info: (p) => [{ label: 'Kapasitas tandon', value: `${Math.round((Math.PI / 4) * (p.td / 1000) ** 2 * (p.th / 1000) * 1000)} liter` }],
 };

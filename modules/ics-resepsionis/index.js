@@ -1,11 +1,11 @@
 import { Builder } from '../../core/geometry/parts.js';
-import { num, bool, group } from '../../core/schema/params.js';
+import { num, bool, group, openP } from '../../core/schema/params.js';
 import { envOf } from '../_lib/env.js';
 
 const T = 18, PL = 80, LD = 300, WH = 750;
 const schema = { groups: [
   group('size', 'Ukuran', [num('W', 'Lebar', 2400, 1200, 4800, 100), num('D', 'Kedalaman', 800, 650, 1200, 50), num('H', 'Tinggi meja tamu', 1100, 1000, 1200, 50)]),
-  group('opt', 'Opsi', [bool('ped', 'Laci di sisi staf', true), bool('led', 'Strip lampu bawah meja tamu', true)]),
+  group('opt', 'Opsi', [bool('ped', 'Laci di sisi staf', true), bool('led', 'Strip lampu bawah meja tamu', true), openP('Buka laci')]),
 ] };
 
 function generate(p) {
@@ -20,7 +20,12 @@ function generate(p) {
   if (p.ped) {
     const px = [x1 - 450, x1];
     b.box('Badan laci', 'Laci', 'mdf', px, [PL, WH - 30], [-D / 2 + T, zb]);
+    const i0 = b.parts.length, pull = (p.open / 100) * 350;
     for (let k = 0; k < 3; k++) b.box('Muka laci', 'Laci', 'hpl', [px[0] + 10, px[1] - 10], [PL + 10 + k * 205, PL + 10 + k * 205 + 200], [-D / 2, -D / 2 + T]);
+    if (pull) {
+      b.slide(i0, [0, 0, -pull]); // fronts only; the trays go in afterwards, between front and carcass
+      for (let k = 0; k < 3; k++) b.box('Kotak laci', 'Laci', 'mdf', [px[0] + 30, px[1] - 30], [PL + 30 + k * 205, PL + 30 + k * 205 + 100], [-D / 2 + T - pull, -D / 2 + T]);
+    }
   }
   return b.parts;
 }
@@ -34,7 +39,7 @@ export default {
     { name: 'Resepsionis kecil', params: { W: 1500, D: 700, ped: false } },
     { name: 'Resepsionis lobi 4 m', params: { W: 4000, D: 1000, H: 1150 } },
   ],
-  generate,
+  generate, motion: 'open',
   envelope: envOf(generate),
   info: (p) => [{ label: 'Panjang meja tamu', value: `${p.W} mm` }],
 };

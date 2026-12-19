@@ -144,11 +144,29 @@ test('Builder.hinged: deg 0 is a plain box; 90 deg swings the centre around the 
 });
 test('Motion: each module that declares one sweeps a real numeric param and its parts change', () => {
   const movers = MODULES.filter((m) => m.motion);
-  assert.deepEqual(movers.map((m) => m.id).sort(), ['ics-bukaan', 'ics-garasi', 'ics-lemari', 'ics-posjaga', 'ics-rolling', 'ics-sepatu']);
+  assert.deepEqual(movers.map((m) => m.id).sort(), ['ics-bukaan', 'ics-dapur', 'ics-garasi', 'ics-gorden', 'ics-island', 'ics-kamar', 'ics-lemari', 'ics-pagar', 'ics-posjaga', 'ics-resepsionis', 'ics-rolling', 'ics-sepatu', 'ics-septic', 'ics-simpan', 'ics-tandon', 'ics-tv', 'ics-vanity']);
   for (const m of movers) {
     const q = allParams(m.schema).find((x) => x.key === m.motion);
     assert.equal(q?.type, 'number', m.id);
     const at = (v) => JSON.stringify(m.generate(sanitize(m.schema, { ...defaults(m.schema), [m.motion]: v })).map((s) => [s.pos, s.rot]));
     assert.notEqual(at(q.min), at(q.max), m.id);
   }
+});
+
+import simpan from '../../modules/ics-simpan/index.js';
+import pagar from '../../modules/ics-pagar/index.js';
+test('Cabinet motion: drawers slide 0.7 x depth, leaves swing 1.1 deg per percent (left leaf negative, right positive)', () => {
+  const d0 = G(simpan, { drawers: 2, doors: 'none' }).find((q) => q.name === 'Muka laci'), d1 = G(simpan, { drawers: 2, doors: 'none', open: 100 }).find((q) => q.name === 'Muka laci');
+  const sideDepth = G(simpan, { drawers: 2, doors: 'none' }).find((q) => q.name === 'Sisi laci').d;
+  assert.ok(Math.abs(d1.pos[2] - d0.pos[2] - 0.7 * sideDepth) < 0.02);
+  const leaves = G(simpan, { open: 50 }).filter((q) => q.name === 'Pintu').map((q) => q.rot[1]);
+  assert.deepEqual(leaves, [-55, 55, -55, 55]);
+  assert.ok(G(simpan, { open: 0 }).filter((q) => q.name === 'Pintu').every((q) => q.rot[1] === 0));
+});
+test('Pagar: only the gate leaf swings, outward (+z), posts and fence stay put', () => {
+  const a = G(pagar), b = G(pagar, { open: 60 }), gate = (ps) => ps.filter((q) => q.group === 'Gerbang');
+  assert.ok(gate(b).every((q) => Math.abs(q.rot[1] + 66) < 0.01));
+  assert.ok(Math.max(...gate(b).map((q) => q.pos[2])) > 3000);
+  const rest = (ps) => JSON.stringify(ps.filter((q) => q.group !== 'Gerbang'));
+  assert.equal(rest(a), rest(b));
 });

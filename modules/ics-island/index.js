@@ -1,11 +1,11 @@
 import { Builder } from '../../core/geometry/parts.js';
-import { num, bool, group } from '../../core/schema/params.js';
+import { num, bool, group, openP } from '../../core/schema/params.js';
 import { cabinet } from '../_lib/cabinet.js';
 
 const schema = { groups: [
   group('dim', 'Island', [num('w', 'Panjang', 2000, 1000, 3600, 100), num('d', 'Kedalaman kabinet', 700, 500, 1000, 50), num('h', 'Tinggi kabinet', 870, 800, 950, 10), num('tt', 'Tebal meja', 40, 20, 60, 2)]),
   group('top', 'Meja', [num('ov', 'Overhang sisi duduk', 300, 0, 450, 10), num('ovf', 'Overhang sisi depan', 20, 0, 60, 5)]),
-  group('cab', 'Kabinet', [num('drawers', 'Laci', 2, 0, 4, 1, ''), bool('doors', 'Pintu (sisi depan)', true)]),
+  group('cab', 'Kabinet', [num('drawers', 'Laci', 2, 0, 4, 1, ''), bool('doors', 'Pintu (sisi depan)', true), openP()]),
   group('stool', 'Bangku', [num('stools', 'Jumlah bangku', 3, 0, 6, 1, ''), num('sth', 'Tinggi dudukan', 650, 550, 750, 10)]),
 ] };
 const SR = 175, GAP = 30;
@@ -15,7 +15,7 @@ const nStools = (p) => Math.min(p.stools, Math.floor(p.w / 400));
 export default {
   id: 'ics-island', name: 'ICS-Island', code: 'ISL', phase: 'F3', description: 'Island dapur dengan meja overhang dan bangku.',
   icon: '<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M5 15v4M19 15v4M8 9V6M16 9V6"/>',
-  schema,
+  schema, motion: 'open',
   presets: [
     { name: 'Island 2 m', params: {} },
     { name: 'Island panjang 3 m', params: { w: 3000, stools: 5, d: 800 } },
@@ -24,7 +24,7 @@ export default {
   ],
   generate(p) {
     const b = new Builder(), cb = new Builder();
-    cabinet(cb, { w: p.w, h: p.h, d: p.d, plinth: 100, columns: Math.max(1, Math.round(p.w / 700)), shelves: 1, drawers: p.drawers, drawerH: 200, doors: p.doors ? 'single' : 'none' });
+    cabinet(cb, { w: p.w, h: p.h, d: p.d, plinth: 100, columns: Math.max(1, Math.round(p.w / 700)), shelves: 1, drawers: p.drawers, drawerH: 200, doors: p.doors ? 'single' : 'none', open: p.open });
     // Cabinet fronts face -z (kitchen side); the back panel faces the seating side (+z).
     b.merge(cb.parts, 'Kabinet', [0, 0, 0], 180);
     b.box('Meja', 'Meja', 'batu', [-p.w / 2, p.w / 2], [p.h, p.h + p.tt], [-p.d / 2 - p.ovf, p.d / 2 + p.ov]);
